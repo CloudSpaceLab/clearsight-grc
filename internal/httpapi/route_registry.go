@@ -335,6 +335,8 @@ func (a *API) routes() []routeSpec {
 		material("/api/v1/programs/{id}/assessment-schedules/{schedule_id}/stop", "program.assessment.schedule.stop", a.stopAssessmentSchedule, commandPolicy{ObjectType: "PROGRAM", Responsibility: authority.ResponsibilityOwner, Materiality: 2, ActorField: noActorField}),
 		read("/api/v1/programs/{id}/assessment-setup", a.getAdoptedAssessmentSetup),
 		read("/api/v1/programs/{id}/assessment-workspace", a.getProgramAssessmentWorkspace),
+		read("/api/v1/programs/{id}/requirement-conclusions", a.listRequirementConclusions),
+		material("/api/v1/programs/{id}/requirement-conclusions/{requirement_id}", requirementConclusionCommand, a.recordRequirementConclusion, commandPolicy{ObjectType: "PROGRAM", Responsibility: authority.ResponsibilityAuthorizer, Materiality: 3, ActorField: noActorField}),
 		read("/api/v1/programs/{id}/activity", a.getProgramActivity),
 		read("/api/v1/programs/{id}/assessment-responses/{request_id}", a.getProgramAssessmentHistory),
 		read("/api/v1/evidence/requests/{id}/submission", a.getOwnAssessmentSubmission),

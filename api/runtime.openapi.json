@@ -4760,6 +4760,40 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/programs/{id}/requirement-conclusions": {
+      "get": {
+        "operationId": "listRequirementConclusions",
+        "description": "Lists current requirement conclusions and revision-bound evidence sources visible to the Program owner or reviewer.",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/programs/{id}/requirement-conclusions/{requirement_id}": {
+      "post": {
+        "operationId": "recordRequirementConclusion",
+        "description": "Records an independent conclusion for the current approved requirement and reviewed response.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tenant_id", "requirement_version", "submission_id", "review_id", "conclusion", "rationale"],
+                "properties": {
+                  "tenant_id": {"type": "string"},
+                  "requirement_version": {"type": "integer", "minimum": 1},
+                  "submission_id": {"type": "string", "format": "uuid"},
+                  "review_id": {"type": "string", "format": "uuid"},
+                  "conclusion": {"enum": ["SATISFIED", "PARTIALLY_SATISFIED", "NOT_SATISFIED"]},
+                  "rationale": {"type": "string", "minLength": 10, "maxLength": 2000}
+                }
+              }
+            }
+          }
+        },
+        "x-clearsight-client": "clearsight2-grc",
+        "x-clearsight-route-class": "MATERIAL_COMMAND"
+      }
+    },
     "/api/v1/evidence/requests/{id}/submission": {
       "get": {
         "operationId": "getOwnAssessmentSubmission",
