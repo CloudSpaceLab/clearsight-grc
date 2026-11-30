@@ -4826,6 +4826,13 @@
         "x-clearsight-route-class": "MATERIAL_COMMAND"
       }
     },
+    "/api/v1/evidence/requests/{id}/workbook": {
+      "post": {
+        "operationId": "reviewInternalResponseWorkbook",
+        "description": "Preview an XLSX response mapping or apply selected rows to the versioned respondent draft.",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE"
+      }
+    },
     "/api/v1/evidence/requests/{id}/draft": {
       "get": {
         "operationId": "getInternalResponseDraft",

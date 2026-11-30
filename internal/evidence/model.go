@@ -164,6 +164,7 @@ type RequestBindingReference struct {
 }
 
 type AnswerProvenance struct {
+	WorkbookCell         *WorkbookCellSource            `json:"workbook_cell,omitempty"`
 	ExpiresAt            *time.Time                     `json:"expires_at,omitempty"`
 	Origin               AnswerOrigin                   `json:"origin"`
 	BindingID            string                         `json:"binding_id,omitempty"`

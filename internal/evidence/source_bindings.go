@@ -679,6 +679,10 @@ func respondentOperationReceipt(input *sourceaccess.OperationReceipt) *sourceacc
 func cloneAnswerProvenance(input map[string]AnswerProvenance) map[string]AnswerProvenance {
 	out := make(map[string]AnswerProvenance, len(input))
 	for key, value := range input {
+		if value.WorkbookCell != nil {
+			cell := *value.WorkbookCell
+			value.WorkbookCell = &cell
+		}
 		if value.SourceValue != nil {
 			sourceValue := *value.SourceValue
 			value.SourceValue = &sourceValue

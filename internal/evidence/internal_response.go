@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
@@ -104,6 +105,9 @@ func (s *Service) SaveInternalResponseDraft(ctx context.Context, requestID strin
 			return ResponseDraft{}, err
 		}
 	}
+	if input.workbookRequestVersion != 0 && req.Version != input.workbookRequestVersion {
+		return ResponseDraft{}, ErrVersionConflict
+	}
 	if input.ExpectedVersion < 0 {
 		return ResponseDraft{}, ErrDraftInvalid
 	}
@@ -131,7 +135,26 @@ func (s *Service) SaveInternalResponseDraft(ctx context.Context, requestID strin
 	if err != nil {
 		return ResponseDraft{}, err
 	}
-	return store.SaveInternalDraft(ctx, InternalDraftRecord{Correction: input.Correction, Draft: ResponseDraft{ID: id, TenantID: req.TenantID, RequestID: req.ID, Answers: cloneAnswerValues(input.Answers), PresentationMode: input.PresentationMode, UpdatedAt: s.now().UTC()}, PrincipalID: actor.PrincipalID, ExpectedVersion: input.ExpectedVersion, RequestVersion: req.Version})
+	sources := make(map[string]WorkbookCellSource, len(input.workbookSources))
+	if input.ExpectedVersion > 0 && req.Origin.Type == "FRAMEWORK_ASSESSMENT" {
+		reviewID := ""
+		if input.Correction != nil {
+			reviewID = input.Correction.ReviewID
+		}
+		previous, err := store.GetInternalDraft(ctx, req.TenantID, req.ID, actor.PrincipalID, reviewID)
+		if err != nil && err != ErrNotFound {
+			return ResponseDraft{}, err
+		}
+		for key, source := range previous.WorkbookCells {
+			if reflect.DeepEqual(previous.Answers[key], input.Answers[key]) {
+				sources[key] = source
+			}
+		}
+	}
+	for key, source := range input.workbookSources {
+		sources[key] = source
+	}
+	return store.SaveInternalDraft(ctx, InternalDraftRecord{Correction: input.Correction, Draft: ResponseDraft{ID: id, TenantID: req.TenantID, RequestID: req.ID, Answers: cloneAnswerValues(input.Answers), WorkbookCells: sources, PresentationMode: input.PresentationMode, UpdatedAt: s.now().UTC()}, PrincipalID: actor.PrincipalID, ExpectedVersion: input.ExpectedVersion, RequestVersion: req.Version})
 }
 
 type QuestionReviewDecision struct {

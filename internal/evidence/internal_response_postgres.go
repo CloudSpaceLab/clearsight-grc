@@ -11,7 +11,7 @@ import (
 )
 
 func (r *PostgresRepository) GetInternalDraft(ctx context.Context, tenant, request, principal, reviewID string) (ResponseDraft, error) {
-	value, err := scanResponseDraft(r.pool.QueryRow(ctx, `SELECT d.id::text,d.tenant_id::text,d.request_id::text,'',d.answers,d.presentation_mode,d.version,d.created_at,d.updated_at
+	value, err := scanInternalResponseDraft(r.pool.QueryRow(ctx, `SELECT d.id::text,d.tenant_id::text,d.request_id::text,'',d.answers,d.presentation_mode,d.version,d.created_at,d.updated_at,d.workbook_cells
  FROM capture_response_drafts d JOIN tenants t ON t.id=d.tenant_id WHERE (t.id::text=$1 OR t.slug=$1) AND d.request_id=$2::uuid AND d.principal_id=$3::uuid
  AND d.correction_review_id IS NOT DISTINCT FROM NULLIF($4,'')::uuid`, tenant, request, principal, reviewID))
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -51,22 +51,29 @@ func (r *PostgresRepository) SaveInternalDraft(ctx context.Context, record Inter
 	if err != nil {
 		return ResponseDraft{}, err
 	}
+	sources, err := json.Marshal(record.Draft.WorkbookCells)
+	if err != nil {
+		return ResponseDraft{}, err
+	}
+	if string(sources) == "null" {
+		sources = []byte("{}")
+	}
 	var row pgx.Row
 	if record.ExpectedVersion == 0 {
-		row = tx.QueryRow(ctx, `INSERT INTO capture_response_drafts AS draft(id,tenant_id,request_id,principal_id,answers,presentation_mode,version,created_at,updated_at,correction_review_id)
-  VALUES($1::uuid,(SELECT id FROM tenants WHERE id::text=$2 OR slug=$2),$3::uuid,$4::uuid,$5::jsonb,$6,1,$7,$7,NULLIF($8,'')::uuid)
+		row = tx.QueryRow(ctx, `INSERT INTO capture_response_drafts AS draft(id,tenant_id,request_id,principal_id,answers,presentation_mode,version,created_at,updated_at,correction_review_id,workbook_cells)
+  VALUES($1::uuid,(SELECT id FROM tenants WHERE id::text=$2 OR slug=$2),$3::uuid,$4::uuid,$5::jsonb,$6,1,$7,$7,NULLIF($8,'')::uuid,$9::jsonb)
   ON CONFLICT (tenant_id,request_id,principal_id) WHERE principal_id IS NOT NULL
   DO UPDATE SET answers=EXCLUDED.answers,presentation_mode=EXCLUDED.presentation_mode,version=draft.version+1,
-    updated_at=EXCLUDED.updated_at,correction_review_id=EXCLUDED.correction_review_id
+    updated_at=EXCLUDED.updated_at,correction_review_id=EXCLUDED.correction_review_id,workbook_cells=EXCLUDED.workbook_cells
   WHERE EXCLUDED.correction_review_id IS NOT NULL AND draft.correction_review_id IS DISTINCT FROM EXCLUDED.correction_review_id
-  RETURNING id::text,tenant_id::text,request_id::text,'',answers,presentation_mode,version,created_at,updated_at`, record.Draft.ID, record.Draft.TenantID, record.Draft.RequestID, record.PrincipalID, string(data), record.Draft.PresentationMode, record.Draft.UpdatedAt, reviewID)
+  RETURNING id::text,tenant_id::text,request_id::text,'',answers,presentation_mode,version,created_at,updated_at,workbook_cells`, record.Draft.ID, record.Draft.TenantID, record.Draft.RequestID, record.PrincipalID, string(data), record.Draft.PresentationMode, record.Draft.UpdatedAt, reviewID, string(sources))
 	} else {
-		row = tx.QueryRow(ctx, `UPDATE capture_response_drafts d SET answers=$5::jsonb,presentation_mode=$6,version=d.version+1,updated_at=$7
+		row = tx.QueryRow(ctx, `UPDATE capture_response_drafts d SET answers=$5::jsonb,presentation_mode=$6,version=d.version+1,updated_at=$7,workbook_cells=$9::jsonb
   FROM tenants t WHERE t.id=d.tenant_id AND (t.id::text=$1 OR t.slug=$1) AND d.request_id=$2::uuid AND d.principal_id=$3::uuid AND d.version=$4
   AND d.correction_review_id IS NOT DISTINCT FROM NULLIF($8,'')::uuid
-  RETURNING d.id::text,d.tenant_id::text,d.request_id::text,'',d.answers,d.presentation_mode,d.version,d.created_at,d.updated_at`, record.Draft.TenantID, record.Draft.RequestID, record.PrincipalID, record.ExpectedVersion, string(data), record.Draft.PresentationMode, record.Draft.UpdatedAt, reviewID)
+  RETURNING d.id::text,d.tenant_id::text,d.request_id::text,'',d.answers,d.presentation_mode,d.version,d.created_at,d.updated_at,d.workbook_cells`, record.Draft.TenantID, record.Draft.RequestID, record.PrincipalID, record.ExpectedVersion, string(data), record.Draft.PresentationMode, record.Draft.UpdatedAt, reviewID, string(sources))
 	}
-	value, err := scanResponseDraft(row)
+	value, err := scanInternalResponseDraft(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ResponseDraft{}, ErrVersionConflict
 	}
@@ -82,6 +89,20 @@ func (r *PostgresRepository) SaveInternalDraft(ctx context.Context, record Inter
 		return ResponseDraft{}, err
 	}
 	return value, nil
+}
+
+func scanInternalResponseDraft(row scanner) (ResponseDraft, error) {
+	var value ResponseDraft
+	var answers, sources []byte
+	err := row.Scan(&value.ID, &value.TenantID, &value.RequestID, &value.SessionID, &answers,
+		&value.PresentationMode, &value.Version, &value.CreatedAt, &value.UpdatedAt, &sources)
+	if err != nil {
+		return value, err
+	}
+	if err = json.Unmarshal(answers, &value.Answers); err != nil {
+		return value, err
+	}
+	return value, json.Unmarshal(sources, &value.WorkbookCells)
 }
 
 const submissionReviewColumns = `review.id::text,review.request_id::text,review.submission_id::text,review.status,review.rationale,review.groups,review.reviewed_by::text,review.version,review.created_at,review.correction_due_at`

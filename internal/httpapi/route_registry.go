@@ -346,6 +346,7 @@ func (a *API) routes() []routeSpec {
 		material("/api/v1/programs/{id}/assessment-reviews/{request_id}", "program.assessment.review", a.reviewProgramAssessment, commandPolicy{ObjectType: "PROGRAM", Responsibility: authority.ResponsibilityAuthorizer, Materiality: 3, ActorField: noActorField}),
 		read("/api/v1/evidence/requests/{id}/draft", a.getInternalResponseDraft),
 		write(http.MethodPost, "/api/v1/evidence/requests/{id}/draft", a.saveInternalResponseDraft, nil),
+		write(http.MethodPost, "/api/v1/evidence/requests/{id}/workbook", a.reviewInternalResponseWorkbook, nil),
 		read("/api/v1/evidence/requests/{id}/recipient-candidates", a.listEvidenceRecipientCandidates),
 		write(http.MethodPost, "/api/v1/evidence/requests/{id}/wrong-recipient", a.declareEvidenceWrongRecipient, bindJSONIdentity(true, "actor_principal_id")),
 		write(http.MethodPut, "/api/v1/evidence/requests/{id}/recipient", a.reassignEvidenceRecipient, bindJSONIdentity(true, "actor_principal_id")),
