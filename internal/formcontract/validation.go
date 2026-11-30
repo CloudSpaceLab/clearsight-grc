@@ -111,6 +111,21 @@ func normalizedType(value Type) Type {
 }
 
 func normalizeField(field *Field) error {
+	if c := field.CheckRecipe; c != nil {
+		switch c.Kind {
+		case "uptime", "latency", "api", "length", "encryption":
+		default:
+			return fmt.Errorf("invalid connected check kind")
+		}
+		switch c.Operator {
+		case "gt", "gte", "lt", "lte", "eq", "contains", "exists":
+		default:
+			return fmt.Errorf("invalid connected check operator")
+		}
+		if strings.TrimSpace(c.Endpoint) == "" || len(c.Endpoint) > 512 || len(c.Path) > 256 || len(c.Threshold) > 160 || len(c.Unit) > 40 || len(c.Window) > 80 {
+			return fmt.Errorf("invalid connected check configuration")
+		}
+	}
 	if err := normalizeAssessment(field); err != nil {
 		return err
 	}

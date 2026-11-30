@@ -13,6 +13,7 @@ import (
 )
 
 type MemoryRepository struct {
+	questionRuns         map[runScopeKey][]QuestionRun
 	demoUnscannedAllowed bool
 	collectionReviews    CollectionSourceReviewReader
 	collectionCurrency   *MemoryDistributionStore

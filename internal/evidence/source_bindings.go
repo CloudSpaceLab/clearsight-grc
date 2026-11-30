@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/CloudSpaceLab/clearsight-grc/internal/formcontract"
+	"github.com/CloudSpaceLab/clearsight-grc/internal/identity"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/sourceaccess"
 )
 
@@ -511,6 +512,22 @@ func (s *Service) deriveAnswerProvenance(ctx context.Context, request Request, a
 		}
 		result[field.ID] = provenance
 	}
+	return result
+}
+
+// TestQuestionSource runs the same exact-revision check as submission. The
+// preview returns only status and its receipt, never the matching source record.
+func (s *Service) TestQuestionSource(ctx context.Context, definition formcontract.Field, answer string) SourceResolution {
+	actor, err := identity.Require(ctx)
+	binding := definition.ValidationBinding
+	if err != nil || binding == nil || actor.LegalEntityID == "" || actor.LegalEntityID == "*" {
+		return SourceResolution{State: SourceResolutionUnavailable}
+	}
+	field := Field{ID: definition.ID, Type: string(definition.Type), ValidationBinding: binding}
+	reference := FieldBindingReference{BindingID: binding.BindingID, BindingVersion: binding.BindingVersion, Mode: BindingUseValidate, ValueField: binding.ValueField}
+	result := s.validateSourceAnswer(ctx, actor.TenantID, actor.LegalEntityID, field, reference, answer)
+	result.Value = nil
+	result.Records = nil
 	return result
 }
 

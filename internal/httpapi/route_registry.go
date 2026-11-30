@@ -247,6 +247,8 @@ func (a *API) routes() []routeSpec {
 		read("/api/v1/forms/templates/{id}", a.getLibraryForm),
 		material("/api/v1/forms/templates", "forms.template.create", a.createLibraryForm, commandPolicy{ObjectType: "LEGAL_ENTITY", Responsibility: authority.ResponsibilityOwner, Materiality: 2, BindLegalEntity: true, ActorField: noActorField}),
 		read("/api/v1/forms/templates/{id}/revisions/{version}", a.getLibraryFormRevision),
+		withPermission(read("/api/v1/forms/question-runs", a.listQuestionRuns), identity.PermissionConfigRead),
+		withPermission(write(http.MethodPost, "/api/v1/forms/templates/{id}/revisions/{version}/questions/{question_id}/source-check", a.testQuestionSource, nil), identity.PermissionConfigRead),
 		material("/api/v1/forms/templates/{id}/revisions", "forms.template.revise", a.createLibraryFormRevision, commandPolicy{ObjectType: "FORM_TEMPLATE", ObjectIDPath: "id", Responsibility: authority.ResponsibilityOwner, Materiality: 2, ActorField: noActorField}),
 		material("/api/v1/forms/templates/{id}/transition", "forms.template.transition", a.transitionLibraryForm, commandPolicy{ObjectType: "FORM_TEMPLATE", ObjectIDPath: "id", Responsibility: authority.ResponsibilityReviewer, Materiality: 3, ActorField: noActorField}),
 		read("/api/v1/forms/starter-templates", a.listStarterForms),

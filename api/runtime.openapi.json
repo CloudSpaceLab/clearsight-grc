@@ -3911,6 +3911,22 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/forms/question-runs": {
+      "get": {
+        "operationId": "listQuestionRuns",
+        "description": "List the latest 100 question check receipts for the verified actor, tenant and legal entity.",
+        "x-clearsight-route-class": "AUTHENTICATED_READ",
+        "x-clearsight-permission": "CONFIG_READ"
+      }
+    },
+    "/api/v1/forms/templates/{id}/revisions/{version}/questions/{question_id}/source-check": {
+      "post": {
+        "operationId": "testQuestionSource",
+        "description": "Run the authorized source lookup pinned to the exact form field revision.",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE",
+        "x-clearsight-permission": "CONFIG_READ"
+      }
+    },
     "/api/v1/forms/templates/{id}/revisions/{version}/ai-proposals": {
       "post": {
         "operationId": "createAIFormRevisionProposal",
