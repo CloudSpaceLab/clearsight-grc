@@ -4784,6 +4784,7 @@
                   "submission_id": {"type": "string", "format": "uuid"},
                   "review_id": {"type": "string", "format": "uuid"},
                   "conclusion": {"enum": ["SATISFIED", "PARTIALLY_SATISFIED", "NOT_SATISFIED"]},
+                  "coverage_confirmed": {"type": "boolean", "description": "Must be true to record Satisfied."},
                   "rationale": {"type": "string", "minLength": 10, "maxLength": 2000}
                 }
               }

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/CloudSpaceLab/clearsight-grc/internal/authority"
@@ -67,6 +68,11 @@ func (a *API) recordRequirementConclusion(w http.ResponseWriter, r *http.Request
 		return
 	}
 	value, err := service.RecordRequirementConclusion(r.Context(), aggregate.Program.ID, r.PathValue("requirement_id"), input.RecordRequirementConclusionInput)
+	if errors.Is(err, evidence.ErrConclusionCoverage) || errors.Is(err, evidence.ErrConclusionIncomplete) ||
+		errors.Is(err, evidence.ErrConclusionExpired) || errors.Is(err, evidence.ErrConclusionArtifact) {
+		httpx.WriteError(w, 422, "insufficient_conclusion_evidence", "Satisfied could not be recorded: "+err.Error()+".")
+		return
+	}
 	if writeAssessmentResponseError(w, err) {
 		return
 	}
