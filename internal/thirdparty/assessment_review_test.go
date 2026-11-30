@@ -93,6 +93,61 @@ func TestAssessmentReviewReadReturnsProvenanceCoverageDocumentsAndSharedScore(t 
 	_ = reader
 }
 
+type assessmentReviewAliasRepository struct {
+	AssessmentRepository
+	verified Scope
+	resolved Scope
+}
+
+func (r assessmentReviewAliasRepository) GetAssessment(ctx context.Context, scope Scope, id string) (Assessment, error) {
+	if scope != r.verified {
+		return Assessment{}, ErrNotFound
+	}
+	return r.AssessmentRepository.GetAssessment(ctx, r.resolved, id)
+}
+
+type assessmentReviewScopedMatterStub struct {
+	actor Actor
+	scope Scope
+	items []AssessmentReviewMatter
+}
+
+func (s assessmentReviewScopedMatterStub) ListAssessmentReviewMatters(_ context.Context, actor Actor, scope Scope, _ string, _ int) ([]AssessmentReviewMatter, error) {
+	if actor != s.actor || scope != s.scope {
+		return nil, ErrInvalid
+	}
+	return s.items, nil
+}
+
+func TestAssessmentReviewReadUsesResolvedTenantForLinkedMatters(t *testing.T) {
+	service, actor, assessment, _ := assessmentReviewFixture(t)
+	resolved := scopeFrom(actor)
+	actor.TenantID = "00000000-0000-4000-8000-000000000001"
+	service.assessments.repo = assessmentReviewAliasRepository{
+		AssessmentRepository: service.assessments.repo,
+		verified:             scopeFrom(actor),
+		resolved:             resolved,
+	}
+	service.matters = assessmentReviewScopedMatterStub{
+		actor: actor,
+		scope: resolved,
+		items: []AssessmentReviewMatter{{
+			TenantID: resolved.TenantID, LegalEntityID: resolved.LegalEntityID,
+			AssessmentID: assessment.ID, MatterID: "matter-1", Type: "VENDOR_DEFICIENCY",
+			Status: "OPEN", Title: "Review continuity evidence",
+		}},
+	}
+
+	view, err := service.GetReview(context.Background(), actor, assessment.ID)
+	if err != nil || len(view.Matters) != 1 || view.Matters[0].MatterID != "matter-1" {
+		t.Fatalf("expected the linked matter under the resolved tenant, got %#v, %v", view.Matters, err)
+	}
+	actor.LegalEntityID = "entity-b"
+	if _, err := service.GetReview(context.Background(), actor, assessment.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected another legal entity to fail closed, got %v", err)
+	}
+}
+
 func TestAssessmentReviewReadShowsConditionalOmissionWithoutReducingCoverage(t *testing.T) {
 	service, actor, assessment, reader := assessmentReviewFixture(t)
 	request := reader.requests["request-1"]

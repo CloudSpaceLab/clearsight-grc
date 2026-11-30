@@ -56,10 +56,12 @@ func NewCanonicalAssessmentReviewMatterReader(links AssessmentMatterLinkReader, 
 
 func (r *CanonicalAssessmentReviewMatterReader) ListAssessmentReviewMatters(ctx context.Context, actor Actor, scope Scope, assessmentID string, limit int) ([]AssessmentReviewMatter, error) {
 	assessmentID = strings.TrimSpace(assessmentID)
-	if r == nil || r.links == nil || r.matters == nil || !validAssessmentScope(scope) || actor.TenantID != scope.TenantID || actor.LegalEntityID != scope.LegalEntityID || strings.TrimSpace(actor.PrincipalID) == "" || !validAssessmentIdentifier(assessmentID) || limit < 1 || limit > assessmentReviewMaxMatters+1 {
+	if r == nil || r.links == nil || r.matters == nil || !validAssessmentScope(scope) || !validActor(actor) || actor.LegalEntityID != scope.LegalEntityID || strings.TrimSpace(actor.PrincipalID) == "" || !validAssessmentIdentifier(assessmentID) || limit < 1 || limit > assessmentReviewMaxMatters+1 {
 		return nil, ErrInvalid
 	}
-	links, err := r.links.ListAssessmentMatterLinks(ctx, scope, assessmentID, limit)
+	// Resolve the link with the verified tenant. Its stored representation can
+	// be a slug even though the canonical Matter projection returns a UUID.
+	links, err := r.links.ListAssessmentMatterLinks(ctx, scopeFrom(actor), assessmentID, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +92,7 @@ func (r *CanonicalAssessmentReviewMatterReader) ListAssessmentReviewMatters(ctx 
 		default:
 			return nil, ErrNotFound
 		}
-		aggregate, readErr := r.matters.GetMatter(ctx, scope.TenantID, link.MatterID)
+		aggregate, readErr := r.matters.GetMatter(ctx, actor.TenantID, link.MatterID)
 		if readErr != nil {
 			if errors.Is(readErr, continuity.ErrNotFound) {
 				return nil, ErrNotFound
@@ -98,7 +100,7 @@ func (r *CanonicalAssessmentReviewMatterReader) ListAssessmentReviewMatters(ctx 
 			return nil, readErr
 		}
 		matter := aggregate.Matter
-		if matter.ID != link.MatterID || matter.TenantID != scope.TenantID || matter.Type != continuity.MatterVendorDeficiency {
+		if matter.ID != link.MatterID || (matter.TenantID != actor.TenantID && matter.TenantID != scope.TenantID) || (matter.LegalEntityID != "" && matter.LegalEntityID != scope.LegalEntityID) || matter.Type != continuity.MatterVendorDeficiency {
 			return nil, ErrNotFound
 		}
 		if !continuity.MatterVisibleTo(matter, actor.PrincipalID) {
