@@ -4116,6 +4116,10 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/forms/distributions/{id}/offline-returns": {
+      "get": {"operationId": "listOfflineReturns", "x-clearsight-route-class": "AUTHENTICATED_READ"},
+      "post": {"operationId": "manageOfflineReturn", "x-clearsight-route-class": "MATERIAL_COMMAND"}
+    },
     "/api/v1/forms/distributions/{id}/amend": {
       "post": {
         "operationId": "amendFormDistribution",

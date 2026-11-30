@@ -34,6 +34,9 @@ func (a *API) dispatchFormDistribution(w http.ResponseWriter, r *http.Request) {
 		CreatedBy: actor.PrincipalID, Recipients: request.Recipients,
 	})
 	if err != nil {
+		if a.deps.Logger != nil {
+			a.deps.Logger.Error("form distribution operation failed", "error", err)
+		}
 		writeFormDistributionError(w, err)
 		return
 	}
@@ -53,6 +56,9 @@ func (a *API) dispatchFormDistribution(w http.ResponseWriter, r *http.Request) {
 
 	opened, err := service.Open(r.Context(), prepared.Distribution.TenantID, prepared.Distribution.LegalEntityID, prepared.Distribution.ID, prepared.Distribution.Version, actor.PrincipalID)
 	if err != nil {
+		if a.deps.Logger != nil {
+			a.deps.Logger.Error("form distribution operation failed", "error", err)
+		}
 		writeFormDistributionError(w, err)
 		return
 	}
