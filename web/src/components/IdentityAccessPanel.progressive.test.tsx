@@ -530,7 +530,7 @@ it("proposes a new organization area from the Organization tab", async () => {
   await screen.findByRole("heading", { name: "Organization & access" });
 
   fireEvent.click(screen.getByRole("button", { name: "Add area" }));
-  const dialog = screen.getByRole("dialog", { name: "Add area" });
+  const dialog = await screen.findByRole("dialog", { name: "Add area" });
   fireEvent.change(within(dialog).getByRole("textbox", { name: /^Code/ }), { target: { value: "LAGOS_ISLAND" } });
   fireEvent.change(within(dialog).getByRole("textbox", { name: /^Name/ }), { target: { value: "Lagos Island" } });
   fireEvent.click(within(dialog).getByRole("button", { name: "Propose change" }));
