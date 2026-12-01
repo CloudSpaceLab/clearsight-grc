@@ -37,6 +37,15 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Read pinned V2 frontend
+        if: steps.freshness.outputs.current == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: CloudSpaceLab/clearsight2-grc
+          ref: cfb6151f25116cb9fc4736d20d1986361bdbb5a5
+          path: .release-frontend
+          persist-credentials: false
+
       - name: Build immutable images
         if: steps.freshness.outputs.current == 'true'
         run: |
@@ -46,7 +55,11 @@ jobs:
           )
           docker build "${common_labels[@]}" -f Dockerfile.api -t "clearsight-api:$RELEASE_SHA" .
           docker build "${common_labels[@]}" -f Dockerfile.worker -t "clearsight-worker:$RELEASE_SHA" .
-          docker build "${common_labels[@]}" -f Dockerfile.web -t "clearsight-web:$RELEASE_SHA" .
+          frontend_sha="$(git -C .release-frontend rev-parse HEAD)"
+          docker build "${common_labels[@]}" \
+            --label "com.cloudspacelab.clearsight.frontend-revision=$frontend_sha" \
+            --build-context frontend=.release-frontend/web \
+            -f deploy/web/Dockerfile.v2 -t "clearsight-web:$RELEASE_SHA" .
 
       - name: Assemble release bundle
         if: steps.freshness.outputs.current == 'true'
