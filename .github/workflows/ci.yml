@@ -119,6 +119,12 @@ jobs:
           psql -X "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT selector_ref FROM effective_authority_routes WHERE source_rule_id='demo-program-authorizer' AND legal_entity_ref='00000000-0000-4000-8000-000000000002' AND object_type='PROGRAM' AND decision_type='program.transition' AND responsibility='AUTHORIZER'" | grep -qx 00000000-0000-4000-8000-000000000101
           migration_copy="$(mktemp -d)"
           cp migrations/*.up.sql "$migration_copy/"
+          foundation="$migration_copy/000001_foundation.up.sql"
+          awk '{ printf "%s\r\n", $0 }' migrations/000001_foundation.up.sql > "$foundation"
+          bash deploy/scripts/migrate.sh "$migration_copy" | grep -F 'verified original foundation migration with alternate line endings'
+          psql -X "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT checksum_sha256 FROM public.clearsight_schema_migrations WHERE filename = '000001_foundation.up.sql'" |
+            grep -Fx "$(sha256sum migrations/000001_foundation.up.sql | cut -d ' ' -f 1)"
+          cp migrations/000001_foundation.up.sql "$foundation"
           printf '\n-- checksum mismatch proof\n' >> "$migration_copy/000001_foundation.up.sql"
           if bash deploy/scripts/migrate.sh "$migration_copy" 2>migration-error.log; then
             echo "changed migration unexpectedly succeeded"
