@@ -43,6 +43,7 @@ func (a *API) recordResponseAssessment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
+		TenantID        string                          `json:"tenant_id,omitempty"`
 		ExpectedVersion *int64                          `json:"expected_version"`
 		Decisions       []evidence.FieldAssessmentInput `json:"decisions"`
 		LegalEntityID   string                          `json:"legal_entity_id,omitempty"`

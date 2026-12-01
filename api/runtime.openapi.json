@@ -3911,6 +3911,22 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/forms/question-runs": {
+      "get": {
+        "operationId": "listQuestionRuns",
+        "description": "List the latest 100 question check receipts for the verified actor, tenant and legal entity.",
+        "x-clearsight-route-class": "AUTHENTICATED_READ",
+        "x-clearsight-permission": "CONFIG_READ"
+      }
+    },
+    "/api/v1/forms/templates/{id}/revisions/{version}/questions/{question_id}/source-check": {
+      "post": {
+        "operationId": "testQuestionSource",
+        "description": "Run the authorized source lookup pinned to the exact form field revision.",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE",
+        "x-clearsight-permission": "CONFIG_READ"
+      }
+    },
     "/api/v1/forms/templates/{id}/revisions/{version}/ai-proposals": {
       "post": {
         "operationId": "createAIFormRevisionProposal",
@@ -4099,6 +4115,10 @@
         "operationId": "listFormDistributionResponses",
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
+    },
+    "/api/v1/forms/distributions/{id}/offline-returns": {
+      "get": {"operationId": "listOfflineReturns", "x-clearsight-route-class": "AUTHENTICATED_READ"},
+      "post": {"operationId": "manageOfflineReturn", "x-clearsight-route-class": "MATERIAL_COMMAND"}
     },
     "/api/v1/forms/distributions/{id}/amend": {
       "post": {
@@ -4760,6 +4780,41 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/programs/{id}/requirement-conclusions": {
+      "get": {
+        "operationId": "listRequirementConclusions",
+        "description": "Lists current requirement conclusions and revision-bound evidence sources visible to the Program owner or reviewer.",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/programs/{id}/requirement-conclusions/{requirement_id}": {
+      "post": {
+        "operationId": "recordRequirementConclusion",
+        "description": "Records an independent conclusion for the current approved requirement and reviewed response.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tenant_id", "requirement_version", "submission_id", "review_id", "conclusion", "rationale"],
+                "properties": {
+                  "tenant_id": {"type": "string"},
+                  "requirement_version": {"type": "integer", "minimum": 1},
+                  "submission_id": {"type": "string", "format": "uuid"},
+                  "review_id": {"type": "string", "format": "uuid"},
+                  "conclusion": {"enum": ["SATISFIED", "PARTIALLY_SATISFIED", "NOT_SATISFIED"]},
+                  "coverage_confirmed": {"type": "boolean", "description": "Must be true to record Satisfied."},
+                  "rationale": {"type": "string", "minLength": 10, "maxLength": 2000}
+                }
+              }
+            }
+          }
+        },
+        "x-clearsight-client": "clearsight2-grc",
+        "x-clearsight-route-class": "MATERIAL_COMMAND"
+      }
+    },
     "/api/v1/evidence/requests/{id}/submission": {
       "get": {
         "operationId": "getOwnAssessmentSubmission",
@@ -4790,6 +4845,13 @@
         "operationId": "reviewProgramAssessment",
         "x-clearsight-client": "clearsight2-grc",
         "x-clearsight-route-class": "MATERIAL_COMMAND"
+      }
+    },
+    "/api/v1/evidence/requests/{id}/workbook": {
+      "post": {
+        "operationId": "reviewInternalResponseWorkbook",
+        "description": "Preview an XLSX response mapping or apply selected rows to the versioned respondent draft.",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE"
       }
     },
     "/api/v1/evidence/requests/{id}/draft": {

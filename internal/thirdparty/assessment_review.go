@@ -175,6 +175,9 @@ func (s *AssessmentReviewService) GetReview(ctx context.Context, actor Actor, as
 		return AssessmentReviewView{}, err
 	}
 	scope := Scope{TenantID: assessment.TenantID, LegalEntityID: assessment.LegalEntityID}
+	if !validAssessmentScope(scope) || scope.LegalEntityID != actor.LegalEntityID {
+		return AssessmentReviewView{}, ErrNotFound
+	}
 	if err := s.authorizeRead(ctx, actor, scope, assessment); err != nil {
 		return AssessmentReviewView{}, err
 	}
@@ -212,7 +215,7 @@ func (s *AssessmentReviewService) GetReview(ctx context.Context, actor Actor, as
 		request = s.refreshCollectionArtifacts(ctx, request)
 		requests[request.ID] = request
 		requestStatus := request.Status
-		if request.ID == assessment.CurrentRequestID && assessment.SubmissionID != "" {
+		if link.SubmissionRecorded || (request.ID == assessment.CurrentRequestID && assessment.SubmissionID != "") {
 			requestStatus = evidence.RequestSubmitted
 		}
 		view.Requests = append(view.Requests, AssessmentReviewRequest{RequestID: request.ID, Purpose: link.Purpose, Sequence: link.Sequence, OriginSequence: link.OriginSequence, Status: requestStatus, Deadline: request.Deadline, FormTemplateID: request.FormTemplateID, FormTemplateVersion: request.FormTemplateVersion})
@@ -288,6 +291,8 @@ func (s *AssessmentReviewService) GetReview(ctx context.Context, actor Actor, as
 		}
 	}
 	if s.matters != nil {
+		// The assessment lookup used the verified actor scope. PostgreSQL accepts
+		// the tenant UUID and returns its slug, which downstream reads use.
 		values, readErr := s.matters.ListAssessmentReviewMatters(ctx, actor, scope, assessment.ID, assessmentReviewMaxMatters+1)
 		if readErr != nil {
 			return AssessmentReviewView{}, readErr

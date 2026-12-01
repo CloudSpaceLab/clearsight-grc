@@ -6,6 +6,10 @@
 
 GitHub Actions deploys only a successful, current `main` revision. The workflow builds immutable `clearsight-api`, `clearsight-worker`, and `clearsight-web` images tagged with the tested commit SHA and sends them through a dedicated forced-command SSH key. Host Nginx terminates TLS and proxies only to loopback ports `13280` (web) and `13281` (API).
 
+The web image is built from the immutable ClearSight v2 frontend commit pinned in the deployment workflow. The build uses the backend runtime OpenAPI contract from the same release. The API, worker and web images retain the backend release label for the host verifier. The web image also records its frontend commit in the com.cloudspacelab.clearsight.frontend-revision label.
+
+Before promoting the paired release, verify the database backup and protected deployment configuration. When supplier delivery is enabled, confirm the capture URL in the host environment is https://clearsight.cloudspacetechs.com/respond. The web container serves /respond through its single-page application fallback, and the host proxy routes /api/ to the v1 API. Verify a new invitation and response with a controlled demo recipient.
+
 The application reuses the server's native PostgreSQL 18 service. It owns only the `clearsight` role and database; Compose intentionally contains no PostgreSQL service or `5432` publication. Application state lives under `/opt/clearsight-grc`, with the environment file at `config/app.env`, artifacts at `data/artifacts`, immutable release inputs at `releases/<sha>`, and deployment state at `state/current-sha` and `state/previous-sha`.
 
 This environment deliberately uses development identity, demo sessions, audit-mode command authorization, local artifact storage, and unscanned local document analysis. It is not production-ready; the production boundaries listed in the repository README still apply.

@@ -258,7 +258,18 @@ type ValidationBinding struct {
 	ValueField     string `json:"value_field"`
 }
 
+// CheckRecipe preserves authoring intent. Execution uses an approved source binding.
+type CheckRecipe struct {
+	Kind      string `json:"kind"`
+	Endpoint  string `json:"endpoint"`
+	Path      string `json:"path"`
+	Operator  string `json:"operator"`
+	Threshold string `json:"threshold"`
+	Unit      string `json:"unit"`
+	Window    string `json:"window"`
+}
 type Field struct {
+	CheckRecipe        *CheckRecipe         `json:"check_recipe,omitempty"`
 	AnswerValidityDays int                  `json:"answer_validity_days,omitempty"`
 	ValidationBinding  *ValidationBinding   `json:"validation_binding,omitempty"`
 	Rows               []string             `json:"rows,omitempty"`

@@ -219,6 +219,9 @@ func (s *AssessmentReviewService) CheckAssessmentCompletion(ctx context.Context,
 	if err != nil {
 		return err
 	}
+	if count := len(view.Requests); count > 0 && view.Requests[count-1].RequestID != view.Assessment.CurrentRequestID {
+		return ErrAssessmentCompletionBlocked
+	}
 	if view.Assessment.CurrentRequestID != "" {
 		request, readErr := s.evidence.GetRequest(ctx, actor.TenantID, view.Assessment.CurrentRequestID)
 		if readErr != nil {

@@ -10,6 +10,7 @@ import (
 // Adding an operation to V2 requires updating this API gate and the paired V2 gate.
 func TestV2ProgramClientOwnership(t *testing.T) {
 	expected := map[string]string{
+		"recordRequirementConclusion":       "/api/v1/programs/{id}/requirement-conclusions/{requirement_id}",
 		"saveProgramFrameworkAdoptionDraft": "/api/v1/programs/{id}/standards/draft",
 		"selectFrameworkQuestionnaire":      "/api/v1/programs/{id}/standards/{adoption_id}/questionnaire",
 		"proposeRequirementReview":          "/api/v1/programs/{id}/requirements/{requirement_id}/review",

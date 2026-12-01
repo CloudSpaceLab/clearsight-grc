@@ -49,7 +49,8 @@ type InternalDraftAttachment struct {
 }
 
 type ResponseDraft struct {
-	Attachments []InternalDraftAttachment `json:"attachments,omitempty"`
+	WorkbookCells map[string]WorkbookCellSource `json:"workbook_cells,omitempty"`
+	Attachments   []InternalDraftAttachment     `json:"attachments,omitempty"`
 
 	ID               string                              `json:"id"`
 	TenantID         string                              `json:"tenant_id"`
@@ -63,10 +64,12 @@ type ResponseDraft struct {
 }
 
 type SaveDraftInput struct {
-	Correction       *AssessmentCorrection               `json:"correction,omitempty"`
-	Answers          map[string]formcontract.AnswerValue `json:"answers"`
-	PresentationMode formcontract.PresentationMode       `json:"presentation_mode"`
-	ExpectedVersion  int64                               `json:"expected_version"`
+	workbookSources        map[string]WorkbookCellSource
+	workbookRequestVersion int64
+	Correction             *AssessmentCorrection               `json:"correction,omitempty"`
+	Answers                map[string]formcontract.AnswerValue `json:"answers"`
+	PresentationMode       formcontract.PresentationMode       `json:"presentation_mode"`
+	ExpectedVersion        int64                               `json:"expected_version"`
 }
 
 type SaveDraftRecord struct {

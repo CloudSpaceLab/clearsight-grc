@@ -95,11 +95,11 @@ func (s *AssessmentRequestService) RequestClarification(ctx context.Context, _ A
 		return AssessmentClarificationOutcome{}, ErrInvalid
 	}
 	last := links[len(links)-1]
-	if last.RequestID != assessment.CurrentRequestID || last.Sequence != len(links) || last.OriginType != AssessmentRequestOrigin || last.OriginID != assessment.ID || last.OriginSequence != last.Sequence {
+	recoverPrepared := last.Purpose == AssessmentRequestClarification && last.InvitationID == ""
+	if (!recoverPrepared && last.RequestID != assessment.CurrentRequestID) || last.Sequence != len(links) || last.OriginType != AssessmentRequestOrigin || last.OriginID != assessment.ID || last.OriginSequence != last.Sequence {
 		return AssessmentClarificationOutcome{}, ErrInvalid
 	}
 	sequence := last.Sequence + 1
-	recoverPrepared := last.Purpose == AssessmentRequestClarification && last.InvitationID == ""
 	if recoverPrepared {
 		sequence = last.Sequence
 	}
@@ -207,7 +207,9 @@ func clarificationEvidenceRequestInput(actor Actor, assessment Assessment, aggre
 }
 
 func sameClarificationRequest(request evidence.Request, assessment Assessment, origin evidence.RequestOrigin, audience, message string, deadline time.Time, fields []evidence.Field) bool {
-	if request.TenantID != assessment.TenantID || request.SubjectType != "VENDOR_RELATIONSHIP" || request.SubjectID != assessment.RelationshipID || request.FormTemplateID != assessment.FormTemplateID || request.FormTemplateVersion != assessment.FormTemplateVersion || request.Origin != origin || request.Purpose != message || !request.Deadline.Equal(deadline) || !evidence.ExternalAudienceMatches(request, audience) || len(request.Fields) != len(fields) {
+	// The scoped evidence read may return the tenant UUID where the assessment retains the slug.
+	sameScope := request.LegalEntityID == assessment.LegalEntityID || (request.LegalEntityID == "" && request.TenantID == assessment.TenantID)
+	if !sameScope || request.SubjectType != "VENDOR_RELATIONSHIP" || request.SubjectID != assessment.RelationshipID || request.FormTemplateID != assessment.FormTemplateID || request.FormTemplateVersion != assessment.FormTemplateVersion || request.Origin != origin || request.Purpose != message || !request.Deadline.Equal(deadline) || !evidence.ExternalAudienceMatches(request, audience) || len(request.Fields) != len(fields) {
 		return false
 	}
 	for index := range fields {

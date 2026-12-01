@@ -30,7 +30,7 @@ func TestResponseAssessmentHandlersRequireVerifiedIdentity(t *testing.T) {
 func TestResponseAssessmentPOSTRequiresExpectedVersion(t *testing.T) {
 	api := &API{deps: Dependencies{FormDistributions: evidence.NewDistributionService(evidence.NewMemoryDistributionStore(evidence.NewMemoryRepository(nil, nil), nil, nil))}}
 	actor := identity.Actor{TenantID: "tenant", LegalEntityID: "entity", PrincipalID: "reviewer", ExpiresAt: time.Now().Add(time.Hour)}
-	r := httptest.NewRequest("POST", "/api/v1/forms/responses/response/assessment", strings.NewReader(`{"decisions":[{"field_id":"report","outcome_id":"poor","rationale":"Missing scope."}]}`))
+	r := httptest.NewRequest("POST", "/api/v1/forms/responses/response/assessment", strings.NewReader(`{"tenant_id":"tenant","legal_entity_id":"entity","decisions":[{"field_id":"report","outcome_id":"poor","rationale":"Missing scope."}]}`))
 	r = r.WithContext(identity.WithActor(r.Context(), actor))
 	r.SetPathValue("revision_id", "response")
 	w := httptest.NewRecorder()

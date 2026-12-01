@@ -386,6 +386,26 @@ func (s *Service) Submit(ctx context.Context, submission Submission) (Submission
 		provenance.ExpiresAt = &expiresAt
 		submission.AnswerProvenance[field.ID] = provenance
 	}
+	if request.Origin.Type == "FRAMEWORK_ASSESSMENT" && submission.Channel == "INTERNAL" {
+		if store, ok := s.repo.(internalResponseStore); ok {
+			reviewID := ""
+			if submission.Correction != nil {
+				reviewID = submission.Correction.ReviewID
+			}
+			draft, err := store.GetInternalDraft(ctx, request.TenantID, request.ID, submission.SubmittedBy, reviewID)
+			if err != nil && err != ErrNotFound {
+				return SubmissionReceipt{}, err
+			}
+			for field, source := range draft.WorkbookCells {
+				if !reflect.DeepEqual(draft.Answers[field], submission.Answers[field]) {
+					continue
+				}
+				provenance := submission.AnswerProvenance[field]
+				provenance.WorkbookCell = &source
+				submission.AnswerProvenance[field] = provenance
+			}
+		}
+	}
 	return s.repo.Submit(ctx, submission)
 }
 

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/CloudSpaceLab/clearsight-grc/internal/formcontract"
+	"github.com/CloudSpaceLab/clearsight-grc/internal/identity"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/sourceaccess"
 )
 
@@ -514,6 +515,22 @@ func (s *Service) deriveAnswerProvenance(ctx context.Context, request Request, a
 	return result
 }
 
+// TestQuestionSource runs the same exact-revision check as submission. The
+// preview returns only status and its receipt, never the matching source record.
+func (s *Service) TestQuestionSource(ctx context.Context, definition formcontract.Field, answer string) SourceResolution {
+	actor, err := identity.Require(ctx)
+	binding := definition.ValidationBinding
+	if err != nil || binding == nil || actor.LegalEntityID == "" || actor.LegalEntityID == "*" {
+		return SourceResolution{State: SourceResolutionUnavailable}
+	}
+	field := Field{ID: definition.ID, Type: string(definition.Type), ValidationBinding: binding}
+	reference := FieldBindingReference{BindingID: binding.BindingID, BindingVersion: binding.BindingVersion, Mode: BindingUseValidate, ValueField: binding.ValueField}
+	result := s.validateSourceAnswer(ctx, actor.TenantID, actor.LegalEntityID, field, reference, answer)
+	result.Value = nil
+	result.Records = nil
+	return result
+}
+
 func (s *Service) validateSourceAnswer(ctx context.Context, tenantID, legalEntityID string, field Field, reference FieldBindingReference, answer string) SourceResolution {
 	fallback := SourceResolution{
 		Mode:           BindingUseValidate,
@@ -679,6 +696,10 @@ func respondentOperationReceipt(input *sourceaccess.OperationReceipt) *sourceacc
 func cloneAnswerProvenance(input map[string]AnswerProvenance) map[string]AnswerProvenance {
 	out := make(map[string]AnswerProvenance, len(input))
 	for key, value := range input {
+		if value.WorkbookCell != nil {
+			cell := *value.WorkbookCell
+			value.WorkbookCell = &cell
+		}
 		if value.SourceValue != nil {
 			sourceValue := *value.SourceValue
 			value.SourceValue = &sourceValue

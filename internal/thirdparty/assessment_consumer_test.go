@@ -29,6 +29,18 @@ func TestAssessmentSubmissionConsumerAdvancesExactlyOnceOnReplay(t *testing.T) {
 	}
 }
 
+func TestAssessmentSubmissionConsumerAcceptsVendorWorkspaceEvent(t *testing.T) {
+	consumer, _, _, _, reactions := assessmentSubmissionConsumerFixture()
+	event := assessmentSubmissionEvent()
+	event.EventType = "VendorAssessmentResponseSubmitted"
+	if err := consumer.Publish(context.Background(), event); err != nil {
+		t.Fatal(err)
+	}
+	if reactions.calls != 1 {
+		t.Fatalf("workspace submission reactions = %d, want 1", reactions.calls)
+	}
+}
+
 func TestAssessmentSubmissionConsumerIgnoresUnrelatedEvents(t *testing.T) {
 	consumer, inbox, requests, resolver, reactions := assessmentSubmissionConsumerFixture()
 	for _, event := range []workflowruntime.OutboxEvent{

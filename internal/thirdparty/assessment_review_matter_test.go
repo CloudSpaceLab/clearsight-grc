@@ -53,6 +53,27 @@ func TestCanonicalAssessmentReviewMatterReaderReturnsOnlyVisibleLinkedDeficienci
 	}
 }
 
+func TestCanonicalAssessmentReviewMatterReaderAcceptsScopedUUIDProjection(t *testing.T) {
+	scope := Scope{TenantID: "bank-a", LegalEntityID: "entity-a"}
+	actor := Actor{TenantID: "00000000-0000-4000-8000-000000000001", LegalEntityID: scope.LegalEntityID, PrincipalID: "reviewer-a"}
+	links := &assessmentMatterLinkReaderStub{values: []AssessmentMatterLink{
+		{Scope: scope, AssessmentID: "assessment-1", MatterID: "finding", Kind: AssessmentMatterDeficiency},
+	}}
+	finding := reviewMatter(actor.TenantID, "finding", continuity.MatterVendorDeficiency, `{"access":"INTERNAL"}`)
+	finding.LegalEntityID = scope.LegalEntityID
+	matters := assessmentCanonicalMatterStub{values: map[string]continuity.MatterAggregate{"finding": {Matter: finding}}}
+	reader := NewCanonicalAssessmentReviewMatterReader(links, matters)
+	values, err := reader.ListAssessmentReviewMatters(context.Background(), actor, scope, "assessment-1", 10)
+	if err != nil || len(values) != 1 || values[0].TenantID != scope.TenantID {
+		t.Fatalf("expected scoped finding, got %#v, %v", values, err)
+	}
+	finding.LegalEntityID = "entity-b"
+	matters.values["finding"] = continuity.MatterAggregate{Matter: finding}
+	if _, err := reader.ListAssessmentReviewMatters(context.Background(), actor, scope, "assessment-1", 10); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected a different legal entity to fail closed, got %v", err)
+	}
+}
+
 func TestCanonicalAssessmentReviewMatterReaderFailsClosedOnLinkScopeMismatch(t *testing.T) {
 	scope := Scope{TenantID: "bank-a", LegalEntityID: "entity-a"}
 	links := &assessmentMatterLinkReaderStub{values: []AssessmentMatterLink{{
