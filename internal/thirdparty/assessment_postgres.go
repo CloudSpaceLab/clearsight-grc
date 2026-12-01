@@ -464,7 +464,9 @@ func (r *PostgresRepository) PrepareAssessmentRequest(ctx context.Context, recor
 	if err != nil {
 		return AssessmentRequestLink{}, Assessment{}, fmt.Errorf("prepare assessment request link: %w", err)
 	}
-	current.CurrentRequestID = record.RequestID
+	if sequence == 1 {
+		current.CurrentRequestID = record.RequestID
+	}
 	current.Version++
 	current.UpdatedAt = record.PreparedAt.UTC()
 	if err := updateAssessment(ctx, tx, tenantID, current); err != nil {
@@ -532,6 +534,8 @@ func (r *PostgresRepository) RecordRequestIssued(ctx context.Context, record Rec
 		existing.InvitationID = record.InvitationID
 		current.CurrentRequestID = record.RequestID
 		current.SubmissionID = ""
+		current.SubmittedAt = nil
+		current.ReviewStartedAt = nil
 		current.Status = AssessmentCollecting
 		current.Version++
 		current.UpdatedAt = record.IssuedAt.UTC()
@@ -943,7 +947,10 @@ const assessmentProjection = `a.id::text,t.slug,a.legal_entity_id::text,a.relati
 const assessmentSelect = `SELECT ` + assessmentProjection + ` FROM third_party_assessments a JOIN tenants t ON t.id=a.tenant_id `
 
 const assessmentRequestLinkSelect = `SELECT l.tenant_id::text,l.legal_entity_id::text,l.assessment_id::text,l.request_id::text,l.purpose,l.sequence,
-	l.origin_type,l.origin_id::text,l.origin_sequence,COALESCE(l.invitation_id::text,''),l.created_at
+	l.origin_type,l.origin_id::text,l.origin_sequence,COALESCE(l.invitation_id::text,''),l.created_at,
+	EXISTS (SELECT 1 FROM third_party_assessment_reactions r
+		WHERE r.tenant_id=l.tenant_id AND r.legal_entity_id=l.legal_entity_id
+		  AND r.assessment_id=l.assessment_id AND r.request_id=l.request_id AND r.reaction_kind='SUBMITTED')
 	FROM third_party_assessment_request_links l JOIN tenants t ON t.id=l.tenant_id `
 
 func scanAssessment(row rowScanner) (Assessment, error) {
@@ -965,7 +972,7 @@ func scanAssessment(row rowScanner) (Assessment, error) {
 func scanAssessmentRequestLink(row rowScanner) (AssessmentRequestLink, error) {
 	var value AssessmentRequestLink
 	err := row.Scan(&value.TenantID, &value.LegalEntityID, &value.AssessmentID, &value.RequestID, &value.Purpose, &value.Sequence,
-		&value.OriginType, &value.OriginID, &value.OriginSequence, &value.InvitationID, &value.CreatedAt)
+		&value.OriginType, &value.OriginID, &value.OriginSequence, &value.InvitationID, &value.CreatedAt, &value.SubmissionRecorded)
 	return value, err
 }
 
@@ -1063,7 +1070,19 @@ func (r *PostgresRepository) verifyPostgresAssessmentCompletionReady(ctx context
 		return fmt.Errorf("load assessment completion evidence: %w", err)
 	}
 	if requestStatus != evidence.RequestSubmitted && assessment.CollectionCompletedAt == nil {
-		return ErrAssessmentCompletionBlocked
+		// Hosted workspace submissions retain the capture request state. Require
+		// the exact durable Vendor reaction before accepting that submission.
+		var recorded bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM third_party_assessment_reactions
+			WHERE tenant_id=$1::uuid AND legal_entity_id=$2::uuid AND assessment_id=$3::uuid
+			  AND reaction_kind='SUBMITTED' AND request_id=$4::uuid AND submission_id=NULLIF($5,'')::uuid
+		)`, tenantID, assessment.LegalEntityID, assessment.ID, assessment.CurrentRequestID, assessment.SubmissionID).Scan(&recorded); err != nil {
+			return fmt.Errorf("verify recorded assessment submission: %w", err)
+		}
+		if !recorded {
+			return ErrAssessmentCompletionBlocked
+		}
 	}
 	var presentation formcontract.Presentation
 	var sections []formcontract.Section

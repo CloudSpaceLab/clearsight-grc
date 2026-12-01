@@ -57,7 +57,7 @@ type assessmentSubmissionPayload struct {
 }
 
 func (c *AssessmentConsumer) Publish(ctx context.Context, event workflowruntime.OutboxEvent) error {
-	if event.AggregateType != assessmentSubmissionAggregateType || event.EventType != assessmentSubmissionEventType {
+	if event.AggregateType != assessmentSubmissionAggregateType || (event.EventType != assessmentSubmissionEventType && event.EventType != "VendorAssessmentResponseSubmitted") {
 		return nil
 	}
 	if c == nil || c.Inbox == nil || c.Requests == nil || c.Resolver == nil || c.Reactions == nil {

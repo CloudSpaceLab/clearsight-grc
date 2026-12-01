@@ -75,17 +75,18 @@ type Assessment struct {
 }
 
 type AssessmentRequestLink struct {
-	TenantID       string                   `json:"tenant_id"`
-	LegalEntityID  string                   `json:"legal_entity_id"`
-	AssessmentID   string                   `json:"assessment_id"`
-	RequestID      string                   `json:"request_id"`
-	Purpose        AssessmentRequestPurpose `json:"purpose"`
-	Sequence       int                      `json:"sequence"`
-	OriginType     string                   `json:"origin_type"`
-	OriginID       string                   `json:"origin_id"`
-	OriginSequence int                      `json:"origin_sequence"`
-	InvitationID   string                   `json:"invitation_id,omitempty"`
-	CreatedAt      time.Time                `json:"created_at"`
+	SubmissionRecorded bool                     `json:"-"`
+	TenantID           string                   `json:"tenant_id"`
+	LegalEntityID      string                   `json:"legal_entity_id"`
+	AssessmentID       string                   `json:"assessment_id"`
+	RequestID          string                   `json:"request_id"`
+	Purpose            AssessmentRequestPurpose `json:"purpose"`
+	Sequence           int                      `json:"sequence"`
+	OriginType         string                   `json:"origin_type"`
+	OriginID           string                   `json:"origin_id"`
+	OriginSequence     int                      `json:"origin_sequence"`
+	InvitationID       string                   `json:"invitation_id,omitempty"`
+	CreatedAt          time.Time                `json:"created_at"`
 }
 
 type AssessmentListFilter struct {

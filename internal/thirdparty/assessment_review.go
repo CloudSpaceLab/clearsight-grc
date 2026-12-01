@@ -215,7 +215,7 @@ func (s *AssessmentReviewService) GetReview(ctx context.Context, actor Actor, as
 		request = s.refreshCollectionArtifacts(ctx, request)
 		requests[request.ID] = request
 		requestStatus := request.Status
-		if request.ID == assessment.CurrentRequestID && assessment.SubmissionID != "" {
+		if link.SubmissionRecorded || (request.ID == assessment.CurrentRequestID && assessment.SubmissionID != "") {
 			requestStatus = evidence.RequestSubmitted
 		}
 		view.Requests = append(view.Requests, AssessmentReviewRequest{RequestID: request.ID, Purpose: link.Purpose, Sequence: link.Sequence, OriginSequence: link.OriginSequence, Status: requestStatus, Deadline: request.Deadline, FormTemplateID: request.FormTemplateID, FormTemplateVersion: request.FormTemplateVersion})

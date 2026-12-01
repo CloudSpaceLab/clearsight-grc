@@ -161,6 +161,40 @@ func TestStartAssessmentRejectsRelationshipsOutsideOnboarding(t *testing.T) {
 	}
 }
 
+func TestPeriodicAssessmentPreservesCompletedOnboarding(t *testing.T) {
+	service, repo, relationship := newAssessmentServiceFixture(t, newAssessmentGuard())
+	onboarding := advanceAssessmentToReview(t, service, relationship)
+	completed, err := service.CompleteAssessment(assessmentContext(), assessmentActor(), onboarding.ID, CompleteAssessmentInput{
+		ExpectedVersion: onboarding.Version, Conclusion: AssessmentSatisfactory, Rationale: "Reviewed test evidence supports the scoped conclusion.",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// This isolated repository fixture begins the next episode after activation.
+	repo.mu.Lock()
+	stored := repo.relationships[relationship.Relationship.ID]
+	stored.Status = RelationshipActive
+	repo.relationships[relationship.Relationship.ID] = stored
+	repo.mu.Unlock()
+
+	input := validStartAssessmentInput(relationship.Relationship.Version)
+	input.ReviewKind = AssessmentReviewPeriodic
+	input.SourceTrigger = "test-annual-review-2027"
+	next, err := service.StartAssessment(assessmentContext(), assessmentActor(), relationship.Relationship.ID, input)
+	if err != nil || next.ID == completed.ID || next.ReviewKind != AssessmentReviewPeriodic {
+		t.Fatalf("periodic assessment = %#v, error = %v", next, err)
+	}
+	previous, err := repo.GetAssessment(context.Background(), scopeFromVerified(), completed.ID)
+	if err != nil || previous.Status != AssessmentCompleted || previous.SubmissionID != completed.SubmissionID || previous.Conclusion != completed.Conclusion {
+		t.Fatalf("onboarding history = %#v, error = %v", previous, err)
+	}
+	links, err := repo.ListAssessmentRequestLinks(context.Background(), scopeFromVerified(), completed.ID)
+	if err != nil || len(links) != 1 || !links[0].SubmissionRecorded {
+		t.Fatalf("onboarding request history = %#v, error = %v", links, err)
+	}
+}
+
 func TestStartAssessmentCreatesRepeatEpisodesFromExplicitTriggers(t *testing.T) {
 	service, repo, relationship := newAssessmentServiceFixture(t, newAssessmentGuard())
 	repo.mu.Lock()

@@ -294,6 +294,14 @@ func (r *MemoryAssessmentRepository) ApplyAssessmentReaction(_ context.Context, 
 	current.Version++
 	r.assessments[current.ID] = current
 	r.reactions[key] = assessmentReactionReceipt{record: record, assessment: current}
+	if record.Kind == AssessmentReactionSubmitted {
+		for index, link := range r.requestLinks[current.ID] {
+			if link.RequestID == record.RequestID {
+				r.requestLinks[current.ID][index].SubmissionRecorded = true
+				break
+			}
+		}
+	}
 	return current, nil
 }
 
@@ -346,7 +354,9 @@ func (r *MemoryAssessmentRepository) PrepareAssessmentRequest(_ context.Context,
 		CreatedAt: record.PreparedAt.UTC(),
 	}
 	r.requestLinks[current.ID] = append(links, link)
-	current.CurrentRequestID = record.RequestID
+	if sequence == 1 {
+		current.CurrentRequestID = record.RequestID
+	}
 	current.UpdatedAt = record.PreparedAt.UTC()
 	current.Version++
 	r.assessments[current.ID] = current
@@ -384,6 +394,8 @@ func (r *MemoryAssessmentRepository) RecordRequestIssued(_ context.Context, reco
 				r.requestLinks[current.ID][index] = link
 				current.CurrentRequestID = record.RequestID
 				current.SubmissionID = ""
+				current.SubmittedAt = nil
+				current.ReviewStartedAt = nil
 				current.Status = AssessmentCollecting
 				current.UpdatedAt = record.IssuedAt.UTC()
 				current.Version++

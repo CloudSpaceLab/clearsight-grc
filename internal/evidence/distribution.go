@@ -169,7 +169,7 @@ type ResponseRevision struct {
 	State                ResponseRevisionState
 	CriticalFieldResults []map[string]any
 	ScoringPolicyVersion string
-	Current              bool
+	Current              bool `json:"current"`
 	CreatedAt            time.Time
 }
 
