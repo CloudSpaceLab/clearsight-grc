@@ -362,6 +362,9 @@ func applyCollectionRecord(current *Assessment, request *evidence.Request, recor
 			}
 		}
 		if all {
+			if current.RequireCoordinatorHandoff {
+				return evidence.CollectionResolution{}, ErrInvalidAssessmentTransition
+			}
 			current.Status = AssessmentUnderReview
 			at := record.At
 			current.CollectionCompletedAt = &at

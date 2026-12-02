@@ -132,8 +132,9 @@ func (s *AssessmentService) StartAssessment(ctx context.Context, _ Actor, relati
 	assessment := Assessment{
 		ID: assessmentID, TenantID: scope.TenantID, LegalEntityID: scope.LegalEntityID,
 		RelationshipID: relationshipID, ReviewKind: kind, SourceTrigger: sourceTrigger,
-		StableEpisodeKey: stableKey,
-		Status:           AssessmentSetupPending, FormTemplateID: input.FormTemplateID, FormTemplateVersion: input.FormTemplateVersion,
+		StableEpisodeKey:          stableKey,
+		RequireCoordinatorHandoff: input.RequireCoordinatorHandoff,
+		Status:                    AssessmentSetupPending, FormTemplateID: input.FormTemplateID, FormTemplateVersion: input.FormTemplateVersion,
 		ScopeKind: scopeKind, ScopeVersion: 1, SelectedFieldIDs: selectedFieldIDs,
 		ReviewDueAt: input.ReviewDueAt.UTC(), StartedByPrincipalID: actor.PrincipalID, StartedAt: now,
 		Version: 1, CreatedAt: now, UpdatedAt: now,
@@ -451,4 +452,42 @@ func validAssessmentIdentifier(value string) bool {
 
 func sameAssessmentIdentity(left, right identity.Actor) bool {
 	return left.TenantID == right.TenantID && left.LegalEntityID == right.LegalEntityID && left.PrincipalID == right.PrincipalID
+}
+
+func (s *AssessmentService) CoordinatorHandoff(ctx context.Context, assessmentID string, version int64, action string) (Assessment, error) {
+	if action != "receive" && action != "forward" {
+		return Assessment{}, ErrInvalid
+	}
+	return s.transition(ctx, assessmentID, version, []AssessmentStatus{AssessmentSubmitted}, AssessmentSubmitted,
+		AssessmentSendRequestCommand, authority.ResponsibilityOwner, func(record *AssessmentTransitionRecord) { record.CoordinatorAction = action })
+}
+
+func applyAssessmentCoordinatorHandoff(current *Assessment, record AssessmentTransitionRecord) (string, error) {
+	if !current.RequireCoordinatorHandoff || current.Status != AssessmentSubmitted || current.SubmissionID == "" ||
+		current.StartedByPrincipalID != record.ActorPrincipalID {
+		return "", ErrInvalidAssessmentTransition
+	}
+	at := record.At.UTC()
+	switch record.CoordinatorAction {
+	case "receive":
+		if current.HandoffSubmissionID == current.SubmissionID {
+			return "", ErrInvalidAssessmentTransition
+		}
+		current.HandoffSubmissionID, current.CoordinatorReceivedAt, current.CoordinatorForwardedAt = current.SubmissionID, &at, nil
+		return "AssessmentResponseReceivedByCoordinator", nil
+	case "forward":
+		if current.HandoffSubmissionID != current.SubmissionID || current.CoordinatorReceivedAt == nil ||
+			current.CoordinatorForwardedAt != nil || at.Before(*current.CoordinatorReceivedAt) {
+			return "", ErrInvalidAssessmentTransition
+		}
+		current.CoordinatorForwardedAt = &at
+		return "AssessmentResponseForwardedByCoordinator", nil
+	default:
+		return "", ErrInvalidAssessmentTransition
+	}
+}
+
+func assessmentCoordinatorReviewReady(current Assessment, principal string) bool {
+	return !current.RequireCoordinatorHandoff || (principal != current.StartedByPrincipalID &&
+		current.SubmissionID != "" && current.HandoffSubmissionID == current.SubmissionID && current.CoordinatorForwardedAt != nil)
 }

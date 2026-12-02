@@ -508,6 +508,9 @@ func postgresVendorWorkListQuery(scope Scope, input VendorWorkListInput, actorID
 	args = append(args, at.UTC())
 	args = append(args, input.Limit+1)
 	visibility := postgresVendorWorkVisibilitySQL(actorParam, atParam)
+	if input.ReviewQueue {
+		cursorClause += fmt.Sprintf(" AND w.state IN ('RESPONSE_RECEIVED','UNDER_REVIEW') AND w.owner_principal_id<>$%d::uuid AND (w.reviewer_principal_id IS NULL OR w.reviewer_principal_id=$%d::uuid)", actorParam, actorParam)
+	}
 	query := vendorWorkSelect + ` JOIN third_party_relationships relationship
 		ON relationship.id=w.relationship_id AND relationship.tenant_id=w.tenant_id AND relationship.legal_entity_id=w.legal_entity_id
 		WHERE (t.id::text=$1 OR t.slug=$1) AND w.legal_entity_id::text=$2

@@ -554,3 +554,75 @@ func reviewContract(request evidence.Request) formcontract.Contract {
 	sections := append([]formcontract.Section(nil), request.Sections...)
 	return formcontract.Contract{Presentation: request.Presentation, Sections: sections, Fields: fields}
 }
+
+func (s *AssessmentReviewService) ListQueue(ctx context.Context, actor Actor, cursor string) (AssessmentPage, error) {
+	if s == nil || s.assessments == nil || s.authority == nil || !validActor(actor) {
+		return AssessmentPage{}, ErrInvalid
+	}
+	page, err := s.assessments.repo.ListAssessments(ctx, AssessmentListFilter{Scope: scopeFrom(actor), QueueReviewerID: actor.PrincipalID, Cursor: cursor, Limit: 25})
+	if err != nil {
+		return AssessmentPage{}, err
+	}
+	items := make([]Assessment, 0, len(page.Items))
+	for _, assessment := range page.Items {
+		if !assessmentCoordinatorReviewReady(assessment, actor.PrincipalID) || assessment.StartedByPrincipalID == actor.PrincipalID || (assessment.Status != AssessmentSubmitted && assessment.Status != AssessmentUnderReview) {
+			continue
+		}
+		if assessment.Status == AssessmentUnderReview {
+			if assessment.ReviewerPrincipalID != actor.PrincipalID {
+				continue
+			}
+			decision, err := s.authority.Resolve(ctx, authority.ResolveInput{TenantID: actor.TenantID, LegalEntityID: actor.LegalEntityID, ObjectType: assessmentObjectType, ObjectID: assessment.ID, Responsibility: authority.ResponsibilityReviewer, DecisionType: AssessmentCompleteCommand, Materiality: 3})
+			if errors.Is(err, authority.ErrNoRoute) || errors.Is(err, authority.ErrAmbiguousRoute) {
+				continue
+			}
+			if err != nil {
+				return AssessmentPage{}, err
+			}
+			if !decision.AllowsPrincipal(actor.PrincipalID) {
+				continue
+			}
+		}
+		decision, err := s.authority.Resolve(ctx, authority.ResolveInput{TenantID: actor.TenantID, LegalEntityID: actor.LegalEntityID, ObjectType: assessmentObjectType, ObjectID: assessment.ID, Responsibility: authority.ResponsibilityReviewer, DecisionType: AssessmentReviewCommand, Materiality: 3})
+		if errors.Is(err, authority.ErrNoRoute) || errors.Is(err, authority.ErrAmbiguousRoute) {
+			continue
+		}
+		if err != nil {
+			return AssessmentPage{}, err
+		}
+		if decision.AllowsPrincipal(actor.PrincipalID) {
+			items = append(items, assessment)
+		}
+	}
+	page.Items = items
+	return page, nil
+}
+
+func (s *AssessmentReviewService) ListCoordinatorQueue(ctx context.Context, actor Actor, cursor string) (AssessmentPage, error) {
+	if s == nil || s.assessments == nil || s.authority == nil || !validActor(actor) {
+		return AssessmentPage{}, ErrAssessmentAuthorityUnavailable
+	}
+	page, err := s.assessments.repo.ListAssessments(ctx, AssessmentListFilter{Scope: scopeFrom(actor), QueueCoordinatorID: actor.PrincipalID, Cursor: cursor, Limit: 25})
+	if err != nil {
+		return AssessmentPage{}, err
+	}
+	items := make([]Assessment, 0, len(page.Items))
+	for _, value := range page.Items {
+		if value.Status != AssessmentSubmitted || !value.RequireCoordinatorHandoff || value.SubmissionID == "" ||
+			value.StartedByPrincipalID != actor.PrincipalID || (value.HandoffSubmissionID == value.SubmissionID && value.CoordinatorForwardedAt != nil) {
+			continue
+		}
+		route, err := s.authority.Resolve(ctx, authority.ResolveInput{TenantID: actor.TenantID, LegalEntityID: actor.LegalEntityID, ObjectType: assessmentObjectType, ObjectID: value.ID, Responsibility: authority.ResponsibilityOwner, DecisionType: AssessmentSendRequestCommand, Materiality: 3})
+		if errors.Is(err, authority.ErrNoRoute) || errors.Is(err, authority.ErrAmbiguousRoute) {
+			continue
+		}
+		if err != nil {
+			return AssessmentPage{}, err
+		}
+		if route.AllowsPrincipal(actor.PrincipalID) {
+			items = append(items, value)
+		}
+	}
+	page.Items = items
+	return page, nil
+}
