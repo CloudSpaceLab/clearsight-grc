@@ -1308,6 +1308,18 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/work/form-reviews": {
+      "get": {
+        "operationId": "actorFormReviews",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/work/program-reviews/{kind}": {
+      "get": {
+        "operationId": "actorProgramReviews",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
     "/api/v1/people/{person_id}": {
       "get": {
         "operationId": "employeeProfile",
@@ -3667,6 +3679,24 @@
         "x-clearsight-route-class": "AUTHENTICATED_READ"
       }
     },
+    "/api/v1/work/vendor-reviews": {
+      "get": {
+        "operationId": "actorVendorReviews",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/work/vendor-assessment-reviews": {
+      "get": {
+        "operationId": "actorVendorAssessmentReviews",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/work/vendor-coordination": {
+      "get": {
+        "operationId": "actorVendorCoordination",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
     "/api/v1/vendor-work": {
       "get": {
         "operationId": "listVendorWork",
@@ -3791,6 +3821,12 @@
       "get": {
         "operationId": "openVendorAssessmentDocument",
         "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/vendor-assessments/{id}/coordinator-handoff": {
+      "post": {
+        "operationId": "vendorCoordinatorHandoff",
+        "x-clearsight-route-class": "MATERIAL_COMMAND"
       }
     },
     "/api/v1/vendor-assessments/{id}/review/start": {
