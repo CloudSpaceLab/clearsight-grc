@@ -55,6 +55,7 @@ type CreateAssessmentRecord struct {
 }
 
 type AssessmentTransitionRecord struct {
+	CoordinatorAction string
 	Scope
 	ID                      string
 	ExpectedVersion         int64

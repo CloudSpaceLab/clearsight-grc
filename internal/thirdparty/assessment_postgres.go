@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/CloudSpaceLab/clearsight-grc/internal/authority"
 	"strings"
 	"time"
 
@@ -84,13 +85,13 @@ func (r *PostgresRepository) CreateAssessment(ctx context.Context, record Create
 	_, err = tx.Exec(ctx, `
 		INSERT INTO third_party_assessments(
 			id,tenant_id,legal_entity_id,relationship_id,review_kind,source_trigger,stable_episode_key,status,
-			form_template_id,form_template_version,scope_kind,scope_version,selected_field_ids,review_due_at,started_by_principal_id,started_at,version,created_at,updated_at
+			form_template_id,form_template_version,scope_kind,scope_version,selected_field_ids,review_due_at,started_by_principal_id,started_at,version,created_at,updated_at,require_coordinator_handoff
 		) VALUES(
-			$1::uuid,$2::uuid,$3::uuid,$4::uuid,$5,$6,$7,$8,$9::uuid,$10,$11,$12,$13::jsonb,$14,$15::uuid,$16,$17,$18,$19
+			$1::uuid,$2::uuid,$3::uuid,$4::uuid,$5,$6,$7,$8,$9::uuid,$10,$11,$12,$13::jsonb,$14,$15::uuid,$16,$17,$18,$19,$20
 		)`, assessment.ID, tenantID, record.LegalEntityID, record.RelationshipID, assessment.ReviewKind,
 		assessment.SourceTrigger, assessment.StableEpisodeKey, assessment.Status, assessment.FormTemplateID, assessment.FormTemplateVersion,
 		assessment.ScopeKind, assessment.ScopeVersion, string(selectedFieldIDsJSON), assessment.ReviewDueAt, assessment.StartedByPrincipalID, assessment.StartedAt, assessment.Version,
-		assessment.CreatedAt, assessment.UpdatedAt)
+		assessment.CreatedAt, assessment.UpdatedAt, assessment.RequireCoordinatorHandoff)
 	if err != nil {
 		return Assessment{}, fmt.Errorf("store assessment: %w", err)
 	}
@@ -141,6 +142,19 @@ func (r *PostgresRepository) ListAssessments(ctx context.Context, filter Assessm
 		}
 		args = append(args, cursorTime, cursorID)
 		cursorClause = " AND (a.updated_at,a.id) < ($5,$6::uuid)"
+	}
+	if filter.QueueCoordinatorID != "" {
+		principalParam := len(args) + 1
+		args = append(args, filter.QueueCoordinatorID, time.Now().UTC())
+		route := authority.PostgresReadRouteSQL("a", "id", "THIRD_PARTY_ASSESSMENT", "THIRDPARTY.ASSESSMENT.SEND_REQUEST", string(authority.ResponsibilityOwner), principalParam, principalParam+1)
+		cursorClause += fmt.Sprintf(" AND a.started_by_principal_id=$%d::uuid AND a.status='SUBMITTED' AND a.require_coordinator_handoff AND a.submission_id IS NOT NULL AND (a.handoff_submission_id IS DISTINCT FROM a.submission_id OR a.coordinator_forwarded_at IS NULL) AND %s", principalParam, route)
+	}
+	if filter.QueueReviewerID != "" {
+		principalParam := len(args) + 1
+		args = append(args, filter.QueueReviewerID, time.Now().UTC())
+		start := authority.PostgresReadRouteSQL("a", "id", "THIRD_PARTY_ASSESSMENT", "THIRDPARTY.ASSESSMENT.REVIEW", "REVIEWER", principalParam, principalParam+1)
+		complete := authority.PostgresReadRouteSQL("a", "id", "THIRD_PARTY_ASSESSMENT", "THIRDPARTY.ASSESSMENT.COMPLETE", "REVIEWER", principalParam, principalParam+1)
+		cursorClause += fmt.Sprintf(" AND a.started_by_principal_id<>$%d::uuid AND ((a.status='SUBMITTED' AND (NOT a.require_coordinator_handoff OR (a.handoff_submission_id=a.submission_id AND a.coordinator_forwarded_at IS NOT NULL)) AND %s) OR (a.status='UNDER_REVIEW' AND a.reviewer_principal_id=$%d::uuid AND %s AND %s))", principalParam, start, principalParam, start, complete)
 	}
 	rows, err := r.pool.Query(ctx, assessmentSelect+`
 		WHERE (t.id::text=$1 OR t.slug=$1) AND a.legal_entity_id::text=$2 AND ($3='' OR a.status=$3)`+cursorClause+`
@@ -225,8 +239,13 @@ func (r *PostgresRepository) TransitionAssessment(ctx context.Context, record As
 	current.UpdatedAt = record.At.UTC()
 	current.Version++
 	switch record.To {
+	case AssessmentSubmitted:
+		eventType, err = applyAssessmentCoordinatorHandoff(&current, record)
+		if err != nil {
+			return Assessment{}, err
+		}
 	case AssessmentUnderReview:
-		if !validAssessmentIdentifier(record.ActorPrincipalID) || current.SubmissionID == "" {
+		if !assessmentCoordinatorReviewReady(current, record.ActorPrincipalID) || !validAssessmentIdentifier(record.ActorPrincipalID) || current.SubmissionID == "" {
 			return Assessment{}, ErrInvalidAssessmentTransition
 		}
 		at := record.At.UTC()
@@ -942,7 +961,7 @@ const assessmentProjection = `a.id::text,t.slug,a.legal_entity_id::text,a.relati
 	a.form_template_id::text,a.form_template_version,a.scope_kind,a.scope_version,a.selected_field_ids,COALESCE(a.current_request_id::text,''),COALESCE(a.submission_id::text,''),COALESCE(a.review_matter_id::text,''),
 	a.review_due_at,a.started_by_principal_id::text,a.started_at,a.submitted_at,a.review_started_at,a.completed_at,a.collection_completed_at,
 	COALESCE(a.reviewer_principal_id::text,''),COALESCE(a.conclusion,''),a.conclusion_uncertainty,a.conclusion_rationale,a.next_review_recommended_at,
-	a.cancellation_reason,a.version,a.created_at,a.updated_at`
+	a.cancellation_reason,a.version,a.created_at,a.updated_at,a.require_coordinator_handoff,COALESCE(a.handoff_submission_id::text,''),a.coordinator_received_at,a.coordinator_forwarded_at`
 
 const assessmentSelect = `SELECT ` + assessmentProjection + ` FROM third_party_assessments a JOIN tenants t ON t.id=a.tenant_id `
 
@@ -962,6 +981,7 @@ func scanAssessment(row rowScanner) (Assessment, error) {
 		&value.ReviewDueAt, &value.StartedByPrincipalID, &value.StartedAt, &value.SubmittedAt, &value.ReviewStartedAt, &value.CompletedAt, &value.CollectionCompletedAt,
 		&value.ReviewerPrincipalID, &value.Conclusion, &value.ConclusionUncertainty, &value.ConclusionRationale, &value.NextReviewRecommendedAt,
 		&value.CancellationReason, &value.Version, &value.CreatedAt, &value.UpdatedAt,
+		&value.RequireCoordinatorHandoff, &value.HandoffSubmissionID, &value.CoordinatorReceivedAt, &value.CoordinatorForwardedAt,
 	)
 	if err == nil {
 		err = json.Unmarshal(selectedFieldIDs, &value.SelectedFieldIDs)
@@ -988,11 +1008,12 @@ func updateAssessment(ctx context.Context, tx pgx.Tx, tenantID string, value Ass
 			status=$4,current_request_id=NULLIF($5,'')::uuid,submission_id=NULLIF($6,'')::uuid,review_matter_id=NULLIF($7,'')::uuid,
 			submitted_at=$8,review_started_at=$9,completed_at=$10,reviewer_principal_id=NULLIF($11,'')::uuid,
 			conclusion=NULLIF($12,''),conclusion_uncertainty=$13,conclusion_rationale=$14,next_review_recommended_at=$15,
-			cancellation_reason=$16,version=$17,updated_at=$18,collection_completed_at=$19
+			cancellation_reason=$16,version=$17,updated_at=$18,collection_completed_at=$19,require_coordinator_handoff=$20,handoff_submission_id=NULLIF($21,'')::uuid,coordinator_received_at=$22,coordinator_forwarded_at=$23
 		WHERE tenant_id=$1::uuid AND legal_entity_id::text=$2 AND id::text=$3`, tenantID, value.LegalEntityID, value.ID,
 		value.Status, value.CurrentRequestID, value.SubmissionID, value.ReviewMatterID, value.SubmittedAt, value.ReviewStartedAt, value.CompletedAt,
 		value.ReviewerPrincipalID, value.Conclusion, value.ConclusionUncertainty, value.ConclusionRationale,
-		value.NextReviewRecommendedAt, value.CancellationReason, value.Version, value.UpdatedAt, value.CollectionCompletedAt)
+		value.NextReviewRecommendedAt, value.CancellationReason, value.Version, value.UpdatedAt, value.CollectionCompletedAt,
+		value.RequireCoordinatorHandoff, value.HandoffSubmissionID, value.CoordinatorReceivedAt, value.CoordinatorForwardedAt)
 	if err != nil {
 		return fmt.Errorf("update assessment: %w", err)
 	}

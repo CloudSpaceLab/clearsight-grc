@@ -182,6 +182,7 @@ type VendorWorkSubmissionInput struct {
 }
 
 type VendorWorkListInput struct {
+	ReviewQueue        bool
 	RelationshipID     string         `json:"relationship_id,omitempty"`
 	TargetType         LinkTargetType `json:"target_type,omitempty"`
 	TargetID           string         `json:"target_id,omitempty"`
@@ -946,7 +947,7 @@ func (s *VendorWorkService) List(ctx context.Context, actor Actor, input VendorW
 		return VendorWorkPage{}, ErrInvalid
 	}
 	input.RelationshipID, input.TargetID, input.Cursor = strings.TrimSpace(input.RelationshipID), strings.TrimSpace(input.TargetID), strings.TrimSpace(input.Cursor)
-	if input.RelationshipID == "" && (input.TargetType == "" || input.TargetID == "") {
+	if !input.ReviewQueue && input.RelationshipID == "" && (input.TargetType == "" || input.TargetID == "") {
 		return VendorWorkPage{}, ErrInvalid
 	}
 	if (input.TargetType == "") != (input.TargetID == "") {
@@ -954,6 +955,9 @@ func (s *VendorWorkService) List(ctx context.Context, actor Actor, input VendorW
 	}
 	if input.Limit == 0 {
 		input.Limit = 50
+	}
+	if input.ReviewQueue && s.readAuthority == nil {
+		return VendorWorkPage{}, ErrVendorWorkAuthorityUnavailable
 	}
 	input.VisiblePrincipalID = strings.TrimSpace(actor.PrincipalID)
 	visible := make([]VendorWorkRequest, 0, input.Limit)
@@ -968,6 +972,15 @@ func (s *VendorWorkService) List(ctx context.Context, actor Actor, input VendorW
 			scanned++
 			if s.authorizeRead(ctx, actor, work) != nil {
 				continue
+			}
+			if input.ReviewQueue {
+				allowed, err := s.canReviewQueuedWork(ctx, actor, work)
+				if err != nil {
+					return VendorWorkPage{}, err
+				}
+				if !allowed {
+					continue
+				}
 			}
 			visible = append(visible, work)
 			if len(visible) == input.Limit {
@@ -1230,3 +1243,31 @@ func firstNonEmpty(values ...string) string {
 }
 
 var _ vendorWorkEvidence = (*evidence.Service)(nil)
+
+func (s *VendorWorkService) canReviewQueuedWork(ctx context.Context, actor Actor, work VendorWorkRequest) (bool, error) {
+	if actor.PrincipalID == work.OwnerPrincipalID || work.ReviewerPrincipalID != "" && work.ReviewerPrincipalID != actor.PrincipalID {
+		return false, nil
+	}
+	commands := []string{"thirdparty.work.review"}
+	if work.State == VendorWorkUnderReview {
+		commands = []string{"thirdparty.work.accept", "thirdparty.work.request_changes"}
+	} else if work.State != VendorWorkResponseReceived {
+		return false, nil
+	}
+	for _, command := range commands {
+		route, err := s.readAuthority.Resolve(ctx, authority.ResolveInput{
+			TenantID: actor.TenantID, LegalEntityID: actor.LegalEntityID, ObjectType: "VENDOR_RELATIONSHIP", ObjectID: work.RelationshipID,
+			Responsibility: authority.ResponsibilityReviewer, DecisionType: command, Materiality: 3,
+		})
+		if errors.Is(err, authority.ErrNoRoute) || errors.Is(err, authority.ErrAmbiguousRoute) {
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+		if route.AllowsPrincipal(actor.PrincipalID) {
+			return true, nil
+		}
+	}
+	return false, nil
+}

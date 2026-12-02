@@ -40,38 +40,42 @@ const (
 )
 
 type Assessment struct {
-	ID                      string               `json:"id"`
-	TenantID                string               `json:"tenant_id"`
-	LegalEntityID           string               `json:"legal_entity_id"`
-	RelationshipID          string               `json:"relationship_id"`
-	ReviewKind              AssessmentReviewKind `json:"review_kind"`
-	SourceTrigger           string               `json:"source_trigger"`
-	StableEpisodeKey        string               `json:"stable_episode_key"`
-	Status                  AssessmentStatus     `json:"status"`
-	FormTemplateID          string               `json:"form_template_id"`
-	FormTemplateVersion     int64                `json:"form_template_version"`
-	ScopeKind               AssessmentScopeKind  `json:"scope_kind"`
-	ScopeVersion            int64                `json:"scope_version"`
-	SelectedFieldIDs        []string             `json:"selected_field_ids"`
-	CurrentRequestID        string               `json:"current_request_id,omitempty"`
-	SubmissionID            string               `json:"submission_id,omitempty"`
-	ReviewMatterID          string               `json:"review_matter_id,omitempty"`
-	ReviewDueAt             time.Time            `json:"review_due_at"`
-	StartedByPrincipalID    string               `json:"started_by_principal_id"`
-	StartedAt               time.Time            `json:"started_at"`
-	SubmittedAt             *time.Time           `json:"submitted_at,omitempty"`
-	CollectionCompletedAt   *time.Time           `json:"collection_completed_at,omitempty"`
-	ReviewStartedAt         *time.Time           `json:"review_started_at,omitempty"`
-	CompletedAt             *time.Time           `json:"completed_at,omitempty"`
-	ReviewerPrincipalID     string               `json:"reviewer_principal_id,omitempty"`
-	Conclusion              AssessmentConclusion `json:"conclusion,omitempty"`
-	ConclusionUncertainty   string               `json:"conclusion_uncertainty,omitempty"`
-	ConclusionRationale     string               `json:"conclusion_rationale,omitempty"`
-	NextReviewRecommendedAt *time.Time           `json:"next_review_recommended_at,omitempty"`
-	CancellationReason      string               `json:"cancellation_reason,omitempty"`
-	Version                 int64                `json:"version"`
-	CreatedAt               time.Time            `json:"created_at"`
-	UpdatedAt               time.Time            `json:"updated_at"`
+	RequireCoordinatorHandoff bool                 `json:"require_coordinator_handoff,omitempty"`
+	HandoffSubmissionID       string               `json:"handoff_submission_id,omitempty"`
+	CoordinatorReceivedAt     *time.Time           `json:"coordinator_received_at,omitempty"`
+	CoordinatorForwardedAt    *time.Time           `json:"coordinator_forwarded_at,omitempty"`
+	ID                        string               `json:"id"`
+	TenantID                  string               `json:"tenant_id"`
+	LegalEntityID             string               `json:"legal_entity_id"`
+	RelationshipID            string               `json:"relationship_id"`
+	ReviewKind                AssessmentReviewKind `json:"review_kind"`
+	SourceTrigger             string               `json:"source_trigger"`
+	StableEpisodeKey          string               `json:"stable_episode_key"`
+	Status                    AssessmentStatus     `json:"status"`
+	FormTemplateID            string               `json:"form_template_id"`
+	FormTemplateVersion       int64                `json:"form_template_version"`
+	ScopeKind                 AssessmentScopeKind  `json:"scope_kind"`
+	ScopeVersion              int64                `json:"scope_version"`
+	SelectedFieldIDs          []string             `json:"selected_field_ids"`
+	CurrentRequestID          string               `json:"current_request_id,omitempty"`
+	SubmissionID              string               `json:"submission_id,omitempty"`
+	ReviewMatterID            string               `json:"review_matter_id,omitempty"`
+	ReviewDueAt               time.Time            `json:"review_due_at"`
+	StartedByPrincipalID      string               `json:"started_by_principal_id"`
+	StartedAt                 time.Time            `json:"started_at"`
+	SubmittedAt               *time.Time           `json:"submitted_at,omitempty"`
+	CollectionCompletedAt     *time.Time           `json:"collection_completed_at,omitempty"`
+	ReviewStartedAt           *time.Time           `json:"review_started_at,omitempty"`
+	CompletedAt               *time.Time           `json:"completed_at,omitempty"`
+	ReviewerPrincipalID       string               `json:"reviewer_principal_id,omitempty"`
+	Conclusion                AssessmentConclusion `json:"conclusion,omitempty"`
+	ConclusionUncertainty     string               `json:"conclusion_uncertainty,omitempty"`
+	ConclusionRationale       string               `json:"conclusion_rationale,omitempty"`
+	NextReviewRecommendedAt   *time.Time           `json:"next_review_recommended_at,omitempty"`
+	CancellationReason        string               `json:"cancellation_reason,omitempty"`
+	Version                   int64                `json:"version"`
+	CreatedAt                 time.Time            `json:"created_at"`
+	UpdatedAt                 time.Time            `json:"updated_at"`
 }
 
 type AssessmentRequestLink struct {
@@ -90,6 +94,8 @@ type AssessmentRequestLink struct {
 }
 
 type AssessmentListFilter struct {
+	QueueCoordinatorID string
+	QueueReviewerID    string
 	Scope
 	Status AssessmentStatus `json:"status,omitempty"`
 	Limit  int              `json:"limit,omitempty"`
@@ -112,15 +118,16 @@ type AssessmentEvent struct {
 }
 
 type StartAssessmentInput struct {
-	RelationshipVersion int64                `json:"relationship_version"`
-	ReviewKind          AssessmentReviewKind `json:"review_kind,omitempty"`
-	SourceTrigger       string               `json:"source_trigger,omitempty"`
-	RestartAssessmentID string               `json:"restart_assessment_id,omitempty"`
-	FormTemplateID      string               `json:"form_template_id"`
-	FormTemplateVersion int64                `json:"form_template_version"`
-	ScopeKind           AssessmentScopeKind  `json:"scope_kind,omitempty"`
-	SelectedFieldIDs    []string             `json:"selected_field_ids,omitempty"`
-	ReviewDueAt         time.Time            `json:"review_due_at"`
+	RequireCoordinatorHandoff bool                 `json:"require_coordinator_handoff,omitempty"`
+	RelationshipVersion       int64                `json:"relationship_version"`
+	ReviewKind                AssessmentReviewKind `json:"review_kind,omitempty"`
+	SourceTrigger             string               `json:"source_trigger,omitempty"`
+	RestartAssessmentID       string               `json:"restart_assessment_id,omitempty"`
+	FormTemplateID            string               `json:"form_template_id"`
+	FormTemplateVersion       int64                `json:"form_template_version"`
+	ScopeKind                 AssessmentScopeKind  `json:"scope_kind,omitempty"`
+	SelectedFieldIDs          []string             `json:"selected_field_ids,omitempty"`
+	ReviewDueAt               time.Time            `json:"review_due_at"`
 }
 
 type AssessmentSetupCompletedInput struct {

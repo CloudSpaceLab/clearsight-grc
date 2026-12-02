@@ -201,9 +201,16 @@ func (r *MemoryAssessmentRepository) TransitionAssessment(_ context.Context, rec
 	if !containsAssessmentStatus(record.From, current.Status) {
 		return Assessment{}, ErrInvalidAssessmentTransition
 	}
+	eventType := ""
 	switch record.To {
+	case AssessmentSubmitted:
+		var err error
+		eventType, err = applyAssessmentCoordinatorHandoff(&current, record)
+		if err != nil {
+			return Assessment{}, err
+		}
 	case AssessmentUnderReview:
-		if current.Status != AssessmentSubmitted || !validAssessmentIdentifier(record.ActorPrincipalID) {
+		if !assessmentCoordinatorReviewReady(current, record.ActorPrincipalID) || current.Status != AssessmentSubmitted || !validAssessmentIdentifier(record.ActorPrincipalID) {
 			return Assessment{}, ErrInvalidAssessmentTransition
 		}
 	case AssessmentCompleted:
@@ -237,7 +244,6 @@ func (r *MemoryAssessmentRepository) TransitionAssessment(_ context.Context, rec
 		current.CancellationReason = record.CancellationReason
 	}
 	r.assessments[current.ID] = current
-	eventType := ""
 	switch record.To {
 	case AssessmentUnderReview:
 		eventType = "AssessmentReviewStarted"

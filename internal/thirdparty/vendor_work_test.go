@@ -179,6 +179,15 @@ func addVendorWorkForm(t *testing.T, fixture vendorWorkFixture, id, code string,
 
 func TestVendorWorkLifecyclePreservesCaptureAndReviewBoundaries(t *testing.T) {
 	fixture := newVendorWorkFixture(t)
+	fixture.service.ConfigureReadAuthority(vendorWorkReadAuthority{ownerID: fixture.actor.PrincipalID, reviewerID: "reviewer-1"})
+	reviewer := Actor{TenantID: "bank", LegalEntityID: "entity-a", PrincipalID: "reviewer-1"}
+	assertQueue := func(actor Actor, want string) {
+		t.Helper()
+		page, err := fixture.service.List(t.Context(), actor, VendorWorkListInput{ReviewQueue: true, Limit: 25})
+		if err != nil || (want == "" && len(page.Items) != 0) || (want != "" && (len(page.Items) != 1 || page.Items[0].ID != want)) {
+			t.Fatalf("queue for %s: %+v, %v", actor.PrincipalID, page.Items, err)
+		}
+	}
 	prepared, err := fixture.service.Prepare(context.Background(), fixture.actor, PrepareVendorWorkInput{
 		RelationshipID: "relationship-1", RelationshipLinkID: fixture.link.ID,
 		Purpose: "Confirm the service information needed for the Program review.", Instructions: "Review the known service details and correct anything that changed.",
@@ -216,6 +225,8 @@ func TestVendorWorkLifecyclePreservesCaptureAndReviewBoundaries(t *testing.T) {
 	if received.State != VendorWorkResponseReceived || received.SubmissionID != result.Submission.SubmissionID {
 		t.Fatalf("received work = %#v", received)
 	}
+	assertQueue(reviewer, received.ID)
+	assertQueue(fixture.actor, "")
 	view, err := fixture.service.Response(context.Background(), fixture.actor, received.ID)
 	if err != nil {
 		t.Fatal(err)
@@ -249,6 +260,7 @@ func TestVendorWorkLifecyclePreservesCaptureAndReviewBoundaries(t *testing.T) {
 		t.Fatalf("changes outcome = %#v", changes)
 	}
 
+	assertQueue(reviewer, "")
 	clarificationSession := redeemVendorWorkAccess(t, fixture, changes.CaptureURL)
 	clarificationResult := submitVendorWorkAnswers(t, fixture, clarificationSession.SessionToken, map[string]formcontract.AnswerValue{"service_current": formcontract.TextAnswer("No")})
 	received, err = fixture.service.RecordSubmission(context.Background(), VendorWorkSubmissionInput{
@@ -257,6 +269,7 @@ func TestVendorWorkLifecyclePreservesCaptureAndReviewBoundaries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	assertQueue(reviewer, received.ID)
 	reviewing, err = fixture.service.StartReview(context.Background(), Actor{TenantID: "bank", LegalEntityID: "entity-a", PrincipalID: "reviewer-1"}, received.ID, StartVendorWorkReviewInput{ExpectedVersion: received.Version})
 	if err != nil {
 		t.Fatal(err)
@@ -269,6 +282,7 @@ func TestVendorWorkLifecyclePreservesCaptureAndReviewBoundaries(t *testing.T) {
 		t.Fatalf("accepted work = %#v", accepted)
 	}
 
+	assertQueue(reviewer, "")
 	page, err := fixture.service.List(context.Background(), fixture.actor, VendorWorkListInput{RelationshipID: "relationship-1", TargetType: LinkTargetProgram, TargetID: "program-1", Limit: 10})
 	if err != nil || len(page.Items) != 1 || page.Items[0].ID != accepted.ID {
 		t.Fatalf("work page=%#v err=%v", page, err)
