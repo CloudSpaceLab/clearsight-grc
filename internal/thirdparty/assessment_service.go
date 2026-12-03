@@ -81,7 +81,8 @@ func (s *AssessmentService) StartAssessment(ctx context.Context, _ Actor, relati
 		if lookupErr != nil {
 			return Assessment{}, lookupErr
 		}
-		if prior.RelationshipID != relationshipID || prior.ReviewKind != AssessmentReviewOnboarding || prior.Status != AssessmentCancelled {
+		restartable := prior.Status == AssessmentCancelled || (prior.Status == AssessmentCompleted && prior.Conclusion == AssessmentInconclusive)
+		if prior.RelationshipID != relationshipID || prior.ReviewKind != AssessmentReviewOnboarding || !restartable {
 			return Assessment{}, ErrInvalidAssessmentTransition
 		}
 		sourceTrigger = "RESTART:" + prior.ID

@@ -537,7 +537,10 @@ func (s *VendorWorkService) ensureCaptureRequest(ctx context.Context, actor Acto
 }
 
 func sameVendorWorkCaptureRequest(request evidence.Request, input evidence.CreateRequestInput) bool {
-	return request.TenantID == input.TenantID && request.LegalEntityID == input.LegalEntityID &&
+	// Both the origin lookup and dispatch are tenant-scoped. Their projections
+	// may return a tenant ID or slug for the same tenant. Check the exact legal
+	// entity, subject, origin and pinned form before reusing the capture.
+	return request.LegalEntityID == input.LegalEntityID &&
 		request.SubjectType == input.SubjectType && request.SubjectID == input.SubjectID && request.Title == input.Title &&
 		request.Purpose == input.Purpose && request.WhyYou == input.WhyYou && request.Sensitivity == input.Sensitivity &&
 		request.AudienceType == input.AudienceType && request.EstimatedMinutes == input.EstimatedMinutes && request.Deadline.Equal(input.Deadline.UTC()) &&

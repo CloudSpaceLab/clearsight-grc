@@ -1214,6 +1214,35 @@ func (s *Service) MatterAt(ctx context.Context, tenant, id string, at time.Time)
 	return reconstructMatter(events)
 }
 
+// CurrentActionAssignmentVersion returns the version at which the action was
+// assigned. Status changes and edits may advance the action version without
+// changing the recipient of an evidence request.
+func (s *Service) CurrentActionAssignmentVersion(ctx context.Context, tenant, matterID, actionID string) (int64, error) {
+	var before int64
+	for {
+		events, hasMore, err := s.repo.MatterEventsPage(ctx, tenant, matterID, before, 50)
+		if err != nil {
+			return 0, err
+		}
+		for _, event := range events {
+			if event.Type != EventActionAssigned {
+				continue
+			}
+			var value actionAssignedEvent
+			if err := json.Unmarshal(event.Payload, &value); err != nil {
+				return 0, err
+			}
+			if value.Action.ID == actionID {
+				return value.Action.Version, nil
+			}
+		}
+		if !hasMore || len(events) == 0 {
+			return 0, ErrNotFound
+		}
+		before = events[len(events)-1].AggregateVersion
+	}
+}
+
 func (s *Service) MatterActivity(ctx context.Context, tenant, matterID string, beforeVersion int64, limit int) (MatterActivityPage, error) {
 	if limit <= 0 {
 		limit = 20

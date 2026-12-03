@@ -29,6 +29,7 @@ func TestAddressVerificationProvisionerCreatesOneCanonicalInternalJourney(t *tes
 	provisioner := NewAddressVerificationProvisioner(inbox, requests, assessments, matters, evidenceService, forms)
 	provisioner.now = func() time.Time { return now }
 	event := addressVerificationRegistrationEvent(now)
+	event.EventType = "VendorAssessmentResponseSubmitted"
 
 	if err := provisioner.Publish(context.Background(), event); err != nil {
 		t.Fatal(err)

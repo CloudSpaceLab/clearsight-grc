@@ -68,7 +68,14 @@ func (a *API) canReadEvidenceRequest(ctx context.Context, request evidence.Reque
 	// request recipient and sessions, the superseded assignee must lose access.
 	for _, action := range matter.Actions {
 		if action.ID == request.Origin.ID {
-			return action.OwnerPrincipalID == actor.PrincipalID && action.Version == request.Origin.Version
+			if action.OwnerPrincipalID != actor.PrincipalID {
+				return false
+			}
+			if action.Version == request.Origin.Version {
+				return true
+			}
+			version, err := a.deps.Continuity.CurrentActionAssignmentVersion(ctx, request.TenantID, request.SubjectID, action.ID)
+			return err == nil && version == request.Origin.Version
 		}
 	}
 	return false
