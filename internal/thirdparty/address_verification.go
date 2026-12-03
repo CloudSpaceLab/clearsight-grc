@@ -59,7 +59,7 @@ func NewAddressVerificationProvisioner(inbox AssessmentSubmissionInbox, requests
 }
 
 func (p *AddressVerificationProvisioner) Publish(ctx context.Context, event workflowruntime.OutboxEvent) error {
-	if event.AggregateType != assessmentSubmissionAggregateType || event.EventType != assessmentSubmissionEventType {
+	if event.AggregateType != assessmentSubmissionAggregateType || (event.EventType != assessmentSubmissionEventType && event.EventType != "VendorAssessmentResponseSubmitted") {
 		return nil
 	}
 	if p == nil || p.inbox == nil || p.requests == nil || p.assessments == nil || p.matters == nil || p.evidence == nil || p.forms == nil {

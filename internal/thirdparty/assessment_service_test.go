@@ -291,6 +291,31 @@ func TestStartAssessmentRestartsCancelledOnboardingWithoutLosingEpisodeHistory(t
 	}
 }
 
+func TestStartAssessmentFollowsUpInconclusiveOnboarding(t *testing.T) {
+	service, repo, relationship := newAssessmentServiceFixture(t, newAssessmentGuard())
+	first := advanceAssessmentToReview(t, service, relationship)
+	completed, err := service.CompleteAssessment(assessmentContext(), assessmentActor(), first.ID, CompleteAssessmentInput{
+		ExpectedVersion: first.Version, Conclusion: AssessmentInconclusive, Rationale: "Independent recovery evidence was unavailable.",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := validStartAssessmentInput(relationship.Relationship.Version)
+	input.RestartAssessmentID = completed.ID
+	next, err := service.StartAssessment(assessmentContext(), assessmentActor(), relationship.Relationship.ID, input)
+	if err != nil || next.ID == completed.ID || next.SourceTrigger != "RESTART:"+completed.ID {
+		t.Fatalf("follow-up assessment = %#v, error = %v", next, err)
+	}
+	replay, err := service.StartAssessment(assessmentContext(), assessmentActor(), relationship.Relationship.ID, input)
+	if err != nil || replay.ID != next.ID {
+		t.Fatalf("replayed follow-up = %#v, error = %v", replay, err)
+	}
+	old, err := repo.GetAssessment(context.Background(), scopeFromVerified(), completed.ID)
+	if err != nil || old.Status != AssessmentCompleted || old.Conclusion != AssessmentInconclusive || old.SubmissionID != completed.SubmissionID {
+		t.Fatalf("original review = %#v, error = %v", old, err)
+	}
+}
+
 func TestStartAssessmentRejectsOnboardingRestartWithoutMatchingCancellation(t *testing.T) {
 	service, _, relationship := newAssessmentServiceFixture(t, newAssessmentGuard())
 	current := mustStartAssessment(t, service, relationship)

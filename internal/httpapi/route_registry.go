@@ -244,7 +244,7 @@ func (a *API) routes() []routeSpec {
 		withPermission(material("/api/v1/third-party-activation-policies/{id}/submit", thirdparty.ActivationPolicySubmitCommand, a.submitThirdPartyActivationPolicy, commandPolicy{ObjectType: "THIRD_PARTY_ACTIVATION_POLICY", ObjectIDPath: "id", Responsibility: authority.ResponsibilityOwner, Materiality: 4, ActorField: noActorField}), identity.PermissionConfigWrite),
 		material("/api/v1/third-party-activation-policies/{id}/approve", thirdparty.ActivationPolicyApproveCommand, a.approveThirdPartyActivationPolicy, commandPolicy{ObjectType: "THIRD_PARTY_ACTIVATION_POLICY", ObjectIDPath: "id", Responsibility: authority.ResponsibilityAuthorizer, Materiality: 4, ActorField: noActorField}),
 		withPermission(material("/api/v1/third-party-activation-policies/{id}/rollback", thirdparty.ActivationPolicyRollbackCommand, a.rollbackThirdPartyActivationPolicy, commandPolicy{ObjectType: "THIRD_PARTY_ACTIVATION_POLICY", ObjectIDPath: "id", Responsibility: authority.ResponsibilityOwner, Materiality: 4, ActorField: noActorField}), identity.PermissionConfigWrite),
-		material("/api/v1/vendors/{id}/activate", thirdparty.RelationshipActivateCommand, a.activateVendorRelationship, commandPolicy{ObjectType: "VENDOR_RELATIONSHIP", Responsibility: authority.ResponsibilityAuthorizer, Materiality: 4}),
+		material("/api/v1/vendors/{id}/activate", thirdparty.RelationshipActivateCommand, a.activateVendorRelationship, commandPolicy{ObjectType: "VENDOR_RELATIONSHIP", Responsibility: authority.ResponsibilityAuthorizer, Materiality: 4, ActorField: noActorField}),
 		read("/api/v1/vendors/{id}/activation", a.getVendorRelationshipActivation),
 
 		read("/api/v1/form-templates", a.listReusableFormTemplates),

@@ -67,15 +67,15 @@ func (c *CollectionConsumer) Publish(ctx context.Context, event workflowruntime.
 	if err != nil {
 		return fmt.Errorf("load collection request: %w", err)
 	}
+	if request.Origin.Type != evidence.OriginMonitoringCollection {
+		return c.recordInbox(ctx, event)
+	}
 	submission, err := c.Evidence.GetSubmission(ctx, event.TenantID, payload.SubmissionID)
 	if err != nil {
 		return fmt.Errorf("load collection submission: %w", err)
 	}
 	if submission.RequestID != request.ID || request.TenantID != event.TenantID {
 		return fmt.Errorf("collection submission does not match the event request")
-	}
-	if request.Origin.Type != evidence.OriginMonitoringCollection {
-		return c.recordInbox(ctx, event)
 	}
 	check, err := currentCheckForCollection(ctx, c.Repository, event.TenantID, request.SubjectID, request.Origin.ID)
 	if err != nil {

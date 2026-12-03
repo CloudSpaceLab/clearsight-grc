@@ -699,7 +699,20 @@ func (a *API) lifecycleCommandPolicy(ctx context.Context, r *http.Request, tenan
 			return policy, continuity.ErrNotFound
 		}
 		policy.Materiality = max(policy.Materiality, matterPriority)
-		if err := a.validateStoredResponsibilityActor(ctx, tenant, aggregate.Matter.LegalEntityID, "VERIFICATION_CONTRACT", contract.ID, name, policy.Materiality, authority.ResponsibilityReviewer, contract.AuthorityPrincipalID); err != nil {
+		action := matterActionByID(*aggregate, contract.ActionID)
+		assigningGeneratedAddressReviewer := name == "matter.outcome.supersede" &&
+			contract.AuthorityPrincipalID == "" && aggregate.Matter.Type == continuity.MatterVendorReview &&
+			aggregate.Matter.SourceType == "THIRD_PARTY_ASSESSMENT" &&
+			action != nil && action.OriginKey == "thirdparty-address-verification"
+		if assigningGeneratedAddressReviewer {
+			actor, err := identity.Require(ctx)
+			if err != nil {
+				return policy, commandauth.ErrIdentityRequired
+			}
+			if err := a.validateMatterAssignmentCandidateForRoute(ctx, tenant, name, *aggregate, actor.PrincipalID, authority.ResponsibilityReviewer, policy.Materiality, "VERIFICATION_CONTRACT", contract.ID, name); err != nil {
+				return policy, err
+			}
+		} else if err := a.validateStoredResponsibilityActor(ctx, tenant, aggregate.Matter.LegalEntityID, "VERIFICATION_CONTRACT", contract.ID, name, policy.Materiality, authority.ResponsibilityReviewer, contract.AuthorityPrincipalID); err != nil {
 			return policy, err
 		}
 		payload["contract_id"] = contractID

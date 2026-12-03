@@ -54,6 +54,7 @@ type AssessmentConsumer struct {
 type assessmentSubmissionPayload struct {
 	SubmissionID string `json:"submission_id"`
 	Channel      string `json:"channel,omitempty"`
+	Revision     int64  `json:"revision,omitempty"`
 }
 
 func (c *AssessmentConsumer) Publish(ctx context.Context, event workflowruntime.OutboxEvent) error {

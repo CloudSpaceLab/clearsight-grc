@@ -196,13 +196,19 @@ func (store *PostgresDistributionStore) SubmitResponseWorkspace(ctx context.Cont
 	if err := insertPostgresResponseRevision(ctx, tx, metadata, state.View.CurrentRevision); err != nil {
 		return WorkspaceSubmissionResult{}, err
 	}
-	if current.Origin.Type == "THIRD_PARTY_ASSESSMENT" {
-		// The assessment worker consumes the evidence submission event.
+	eventType := ""
+	switch current.Origin.Type {
+	case "THIRD_PARTY_ASSESSMENT":
+		eventType = "VendorAssessmentResponseSubmitted"
+	case "THIRD_PARTY_WORK":
+		eventType = "EvidenceResponseSubmitted"
+	}
+	if eventType != "" {
 		if _, err := tx.Exec(ctx, `INSERT INTO outbox_events
 			(tenant_id,aggregate_type,aggregate_id,event_type,payload,occurred_at,available_at,next_attempt_at)
-			VALUES($1::uuid,'EVIDENCE_REQUEST',$2::uuid,'VendorAssessmentResponseSubmitted',
+			VALUES($1::uuid,'EVIDENCE_REQUEST',$2::uuid,$5,
 				jsonb_build_object('submission_id',$3::text,'channel','MAGIC_LINK'),$4,$4,$4)`,
-			command.Session.TenantID, current.ID, submissionID, metadata.CreatedAt); err != nil {
+			command.Session.TenantID, current.ID, submissionID, metadata.CreatedAt, eventType); err != nil {
 			return WorkspaceSubmissionResult{}, ErrWorkspaceUnavailable
 		}
 	}
