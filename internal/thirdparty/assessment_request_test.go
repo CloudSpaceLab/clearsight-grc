@@ -15,6 +15,22 @@ import (
 	"github.com/CloudSpaceLab/clearsight-grc/internal/monitoring"
 )
 
+func TestAssessmentEvidenceRequestCopiesGridChoices(t *testing.T) {
+	form := monitoring.FormTemplate{Fields: []monitoring.TemplateField{{
+		ID: "assurance", Type: formcontract.TypeGridRadio, Required: true,
+		Rows: []string{"Recovery"}, Columns: []string{"Verified", "Pending"},
+	}}}
+	input := assessmentEvidenceRequestInput(Actor{}, Assessment{}, Aggregate{}, form, evidence.RequestOrigin{}, "", time.Time{})
+	field := input.Fields[0]
+	if len(field.Rows) != 1 || field.Rows[0] != "Recovery" || len(field.Columns) != 2 || field.Columns[1] != "Pending" {
+		t.Fatalf("lost grid choices: rows %v, columns %v", field.Rows, field.Columns)
+	}
+	field.Rows[0] = "Changed"
+	if form.Fields[0].Rows[0] != "Recovery" {
+		t.Fatal("capture fields must not mutate the pinned form")
+	}
+}
+
 type invitationDeliveryStub struct {
 	requests []evidence.InvitationDeliveryRequest
 }

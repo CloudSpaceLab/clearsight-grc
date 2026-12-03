@@ -383,6 +383,7 @@ func assessmentEvidenceRequestInput(actor Actor, assessment Assessment, aggregat
 		fields[index] = evidence.Field{
 			ID: field.ID, SectionID: field.SectionID, Label: field.Label, Type: string(field.Type), Required: field.Required,
 			Description: field.Description, Options: append([]string(nil), field.Options...), AcceptedFormats: append([]string(nil), field.AcceptedFormats...),
+			Rows: append([]string(nil), field.Rows...), Columns: append([]string(nil), field.Columns...),
 			Attestation: field.Attestation, Constraints: field.Constraints, Condition: field.Condition, Scoring: field.Scoring,
 			CollectionIntent: field.CollectionIntent, RecordTarget: field.RecordTarget, BrowserCachePolicy: field.BrowserCachePolicy,
 		}
