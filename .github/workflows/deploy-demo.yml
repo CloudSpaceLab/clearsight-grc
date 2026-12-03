@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CloudSpaceLab/clearsight2-grc
-          ref: b3a89581c35ccb83041dbb5055a6afddce7cde34
+          ref: f408713ae2600485d269ead4d797e40d7c53f6c1
           path: .release-frontend
           persist-credentials: false
 
