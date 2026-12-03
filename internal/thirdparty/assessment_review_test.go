@@ -75,6 +75,10 @@ func TestAssessmentReviewReadReturnsProvenanceCoverageDocumentsAndSharedScore(t 
 		t.Fatalf("expected one typed vendor document, got %#v", view.Documents)
 	}
 	document := view.Documents[0]
+	if len(view.Attachments) != 2 || view.Attachments[0].FieldID != "security_policy" ||
+		view.Attachments[0].ArtifactID != "artifact-2" || view.Attachments[0].DemoUnscannedAllowed {
+		t.Fatalf("expected scoped file answers without an unscanned exception, got %#v", view.Attachments)
+	}
 	if document.DocumentType != "SOC_2_TYPE_II" || document.Reference != "SOC2-2026" || document.ArtifactStatus != evidence.ArtifactAvailable {
 		t.Fatalf("unexpected vendor document metadata %#v", document)
 	}

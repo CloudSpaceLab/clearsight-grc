@@ -109,6 +109,7 @@ type AssessmentReviewView struct {
 	Answers            []AssessmentReviewAnswer    `json:"answers"`
 	Coverage           AssessmentReviewCoverage    `json:"coverage"`
 	Documents          []AssessmentReviewDocument  `json:"documents"`
+	Attachments        []AssessmentReviewDocument  `json:"attachments,omitempty"`
 	ProvisionalScore   *formcontract.ScoreResult   `json:"provisional_score,omitempty"`
 	Matters            []AssessmentReviewMatter    `json:"matters"`
 	ApplicationReceipt *ResponseApplicationReceipt `json:"application_receipt,omitempty"`
@@ -459,6 +460,16 @@ func (s *AssessmentReviewService) addSubmission(ctx context.Context, view *Asses
 						return ErrInvalid
 					}
 					view.Documents = append(view.Documents, AssessmentReviewDocument{FieldID: field.ID, ArtifactID: artifact.ID, FileName: artifact.FileName, MediaType: artifact.MediaType, SizeBytes: artifact.SizeBytes, ArtifactStatus: artifact.Status, DemoUnscannedAllowed: s.demoUnscannedAllowed(artifact.Status), Status: "SUBMITTED", EvidenceClass: AssessmentEvidenceVendorSupplied, DocumentType: document.DocumentType, Reference: document.Reference, IssuedBy: document.IssuedBy, IssuedOn: document.IssuedOn, ExpiresOn: document.ExpiresOn})
+				} else if field.Type != formcontract.TypeVendorDocument {
+					for _, artifactID := range reviewArtifactIDs(*answer.Value) {
+						artifact := artifacts[artifactID]
+						view.Attachments = append(view.Attachments, AssessmentReviewDocument{
+							FieldID: field.ID, ArtifactID: artifact.ID, FileName: artifact.FileName,
+							MediaType: artifact.MediaType, SizeBytes: artifact.SizeBytes,
+							ArtifactStatus: artifact.Status, DemoUnscannedAllowed: s.demoUnscannedAllowed(artifact.Status),
+							Status: "SUBMITTED", EvidenceClass: AssessmentEvidenceVendorSupplied,
+						})
+					}
 				}
 			}
 		}

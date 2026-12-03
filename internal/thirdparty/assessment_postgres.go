@@ -1117,15 +1117,8 @@ func (r *PostgresRepository) verifyPostgresAssessmentCompletionReady(ctx context
 		return ErrAssessmentCompletionBlocked
 	}
 	fields = refreshed.Fields
-	contractFields := make([]formcontract.Field, len(fields))
-	for index, field := range fields {
-		contractFields[index] = formcontract.Field{
-			ID: field.ID, SectionID: field.SectionID, Label: field.Label, Type: formcontract.Type(field.Type), Required: field.Required,
-			Description: field.Description, Options: append([]string(nil), field.Options...), AcceptedFormats: append([]string(nil), field.AcceptedFormats...),
-			Attestation: field.Attestation, Constraints: field.Constraints, Condition: field.Condition, Scoring: field.Scoring, Assessment: field.Assessment,
-		}
-	}
-	visible, err := formcontract.VisibleFields(formcontract.Contract{Presentation: presentation, Sections: sections, Fields: contractFields}, answers)
+	contract := reviewContract(evidence.Request{Presentation: presentation, Sections: sections, Fields: fields})
+	visible, err := formcontract.VisibleFields(contract, answers)
 	if err != nil {
 		return ErrAssessmentCompletionBlocked
 	}
