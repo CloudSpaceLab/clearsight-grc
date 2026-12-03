@@ -570,8 +570,9 @@ it("shows pending organization changes for independent approval", async () => {
   render(<IdentityAccessPanel/>);
   fireEvent.click(await screen.findByRole("button", { name: "Review area changes" }));
 
-  fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-  const dialog = screen.getByRole("dialog", { name: "Approve change" });
+  const review = await screen.findByRole("dialog", { name: "Area changes" });
+  fireEvent.click(within(review).getByRole("button", { name: "Approve" }));
+  const dialog = await screen.findByRole("dialog", { name: "Approve change" });
   fireEvent.change(within(dialog).getByRole("textbox", { name: /^Rationale/ }), { target: { value: "Checked" } });
   fireEvent.click(within(dialog).getByRole("button", { name: "Approve" }));
 

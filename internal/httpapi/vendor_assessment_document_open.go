@@ -90,6 +90,11 @@ func assessmentDocumentAvailable(view thirdparty.AssessmentReviewView, requestID
 					return true
 				}
 			}
+			for _, attachment := range view.Attachments {
+				if attachment.ArtifactID == artifactID && evidence.ArtifactUseAllowed(attachment.ArtifactStatus, attachment.DemoUnscannedAllowed) {
+					return true
+				}
+			}
 		}
 	}
 	return false

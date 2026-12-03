@@ -109,6 +109,7 @@ type AssessmentReviewView struct {
 	Answers            []AssessmentReviewAnswer    `json:"answers"`
 	Coverage           AssessmentReviewCoverage    `json:"coverage"`
 	Documents          []AssessmentReviewDocument  `json:"documents"`
+	Attachments        []AssessmentReviewDocument  `json:"attachments,omitempty"`
 	ProvisionalScore   *formcontract.ScoreResult   `json:"provisional_score,omitempty"`
 	Matters            []AssessmentReviewMatter    `json:"matters"`
 	ApplicationReceipt *ResponseApplicationReceipt `json:"application_receipt,omitempty"`
@@ -459,6 +460,16 @@ func (s *AssessmentReviewService) addSubmission(ctx context.Context, view *Asses
 						return ErrInvalid
 					}
 					view.Documents = append(view.Documents, AssessmentReviewDocument{FieldID: field.ID, ArtifactID: artifact.ID, FileName: artifact.FileName, MediaType: artifact.MediaType, SizeBytes: artifact.SizeBytes, ArtifactStatus: artifact.Status, DemoUnscannedAllowed: s.demoUnscannedAllowed(artifact.Status), Status: "SUBMITTED", EvidenceClass: AssessmentEvidenceVendorSupplied, DocumentType: document.DocumentType, Reference: document.Reference, IssuedBy: document.IssuedBy, IssuedOn: document.IssuedOn, ExpiresOn: document.ExpiresOn})
+				} else if field.Type != formcontract.TypeVendorDocument {
+					for _, artifactID := range reviewArtifactIDs(*answer.Value) {
+						artifact := artifacts[artifactID]
+						view.Attachments = append(view.Attachments, AssessmentReviewDocument{
+							FieldID: field.ID, ArtifactID: artifact.ID, FileName: artifact.FileName,
+							MediaType: artifact.MediaType, SizeBytes: artifact.SizeBytes,
+							ArtifactStatus: artifact.Status, DemoUnscannedAllowed: s.demoUnscannedAllowed(artifact.Status),
+							Status: "SUBMITTED", EvidenceClass: AssessmentEvidenceVendorSupplied,
+						})
+					}
 				}
 			}
 		}
@@ -549,7 +560,7 @@ func reviewContract(request evidence.Request) formcontract.Contract {
 			copy.Values = append([]string(nil), field.Condition.Values...)
 			condition = &copy
 		}
-		fields[i] = formcontract.Field{ID: field.ID, SectionID: field.SectionID, Label: field.Label, Type: formcontract.Type(field.Type), Required: field.Required, Description: field.Description, Options: append([]string(nil), field.Options...), AcceptedFormats: append([]string(nil), field.AcceptedFormats...), Attestation: field.Attestation, Constraints: field.Constraints, Condition: condition, Scoring: scoring, Assessment: field.Assessment}
+		fields[i] = formcontract.Field{ID: field.ID, SectionID: field.SectionID, Label: field.Label, Type: formcontract.Type(field.Type), Required: field.Required, Description: field.Description, Options: append([]string(nil), field.Options...), AcceptedFormats: append([]string(nil), field.AcceptedFormats...), Attestation: field.Attestation, Constraints: field.Constraints, Condition: condition, Scoring: scoring, Assessment: field.Assessment, Rows: append([]string(nil), field.Rows...), Columns: append([]string(nil), field.Columns...), ScaleMax: field.ScaleMax, Image: field.Image}
 	}
 	sections := append([]formcontract.Section(nil), request.Sections...)
 	return formcontract.Contract{Presentation: request.Presentation, Sections: sections, Fields: fields}
