@@ -106,7 +106,14 @@ func (s *Service) Update(ctx context.Context, input UpdateInput) (Risk, error) {
 	if err := validateRisk(next); err != nil {
 		return Risk{}, err
 	}
-	event, err := riskEvent(next, EventRiskUpdated, input.ActorID, next, now)
+	rationale := strings.TrimSpace(input.ChangeRationale)
+	if rationale != "" && (len(rationale) < 12 || len(rationale) > 4000) {
+		return Risk{}, ErrInvalid
+	}
+	event, err := riskEvent(next, EventRiskUpdated, input.ActorID, struct {
+		Risk
+		ChangeRationale string `json:"change_rationale,omitempty"`
+	}{Risk: next, ChangeRationale: rationale}, now)
 	if err != nil {
 		return Risk{}, err
 	}
@@ -363,6 +370,7 @@ func (s *Service) List(ctx context.Context, scope Scope, filter ListFilter) (Pag
 	}
 	filter.Status = Status(strings.ToUpper(strings.TrimSpace(string(filter.Status))))
 	filter.Category = strings.TrimSpace(filter.Category)
+	filter.CatalogLinkID = strings.TrimSpace(filter.CatalogLinkID)
 	filter.OwnerPrincipalID = strings.TrimSpace(filter.OwnerPrincipalID)
 	filter.Search = strings.TrimSpace(filter.Search)
 	filter.AppetitePosition = AppetitePosition(strings.ToUpper(strings.TrimSpace(string(filter.AppetitePosition))))

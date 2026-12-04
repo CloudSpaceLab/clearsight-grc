@@ -406,6 +406,19 @@ func (r *MemoryRepository) List(ctx context.Context, scope Scope, filter ListFil
 		if filter.OwnerPrincipalID != "" && value.OwnerPrincipalID != filter.OwnerPrincipalID {
 			continue
 		}
+		if filter.CatalogLinkID != "" {
+			key := riskKey(value.TenantID, value.LegalEntityID, value.ID)
+			found := false
+			for _, link := range r.controls[key] {
+				if link.CatalogLinkID == filter.CatalogLinkID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				continue
+			}
+		}
 		if filter.Search != "" && !riskMatches(value, filter.Search) {
 			continue
 		}

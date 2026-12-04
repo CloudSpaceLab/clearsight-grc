@@ -105,6 +105,7 @@ func (a *API) listControlCatalogImplementationLinks(w http.ResponseWriter, r *ht
 }
 
 type catalogProgramControlInput struct {
+	TenantID        string `json:"tenant_id"`
 	ExpectedVersion int64  `json:"expected_version"`
 	Category        string `json:"category,omitempty"`
 }

@@ -4792,6 +4792,19 @@
         "x-clearsight-route-class": "MATERIAL_COMMAND"
       }
     },
+    "/api/v1/programs/{id}/control-implementations/{control_id}/tests/setup": {
+      "get": {
+        "operationId": "getControlTestSetup",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/programs/{id}/control-implementations/{control_id}/tests": {
+      "post": {
+        "operationId": "startControlTest",
+        "x-clearsight-client": "clearsight2-grc",
+        "x-clearsight-route-class": "MATERIAL_COMMAND"
+      }
+    },
     "/api/v1/programs/{id}/assessment-setup": {
       "get": {
         "operationId": "getAdoptedAssessmentSetup",

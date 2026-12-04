@@ -19,6 +19,7 @@ func TestV2ProgramClientOwnership(t *testing.T) {
 		"proposeAssessmentSchedule":         "/api/v1/programs/{id}/assessment-schedules",
 		"approveAssessmentSchedule":         "/api/v1/programs/{id}/assessment-schedules/{schedule_id}/approve",
 		"stopAssessmentSchedule":            "/api/v1/programs/{id}/assessment-schedules/{schedule_id}/stop",
+		"startControlTest":                  "/api/v1/programs/{id}/control-implementations/{control_id}/tests",
 		"createAdoptedAssessment":           "/api/v1/programs/{id}/assessments",
 		"reviewProgramAssessment":           "/api/v1/programs/{id}/assessment-reviews/{request_id}",
 	}

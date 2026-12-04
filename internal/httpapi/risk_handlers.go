@@ -50,7 +50,32 @@ func (a *API) listRisks(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	catalogLinkID := strings.TrimSpace(r.URL.Query().Get("control_catalog_link_id"))
+	if catalogLinkID != "" {
+		if selection.ID == "" || a.deps.ControlCatalog == nil || a.deps.Continuity == nil {
+			writeRiskError(w, risk.ErrNotFound)
+			return
+		}
+		link, err := a.deps.ControlCatalog.GetImplementationLink(r.Context(), actor.TenantID, actor.LegalEntityID, catalogLinkID)
+		if err != nil {
+			writeRiskError(w, risk.ErrNotFound)
+			return
+		}
+		program, err := a.deps.Continuity.GetProgram(r.Context(), actor.TenantID, link.ProgramID)
+		if err == nil {
+			program, err = a.programForActor(r.Context(), program, nil)
+		}
+		if err != nil || program.Program.LegalEntityID != actor.LegalEntityID {
+			writeRiskError(w, risk.ErrNotFound)
+			return
+		}
+		if _, visible := programControlImplementation(program, link.ImplementationID); !visible {
+			writeRiskError(w, risk.ErrNotFound)
+			return
+		}
+	}
 	page, err := service.List(r.Context(), scope, risk.ListFilter{
+		CatalogLinkID:        catalogLinkID,
 		Status:               risk.Status(strings.TrimSpace(r.URL.Query().Get("status"))),
 		Category:             strings.TrimSpace(r.URL.Query().Get("category")),
 		OwnerPrincipalID:     strings.TrimSpace(r.URL.Query().Get("owner_principal_id")),
@@ -80,6 +105,10 @@ func (a *API) getRisk(w http.ResponseWriter, r *http.Request) {
 	value, err := service.Get(r.Context(), scope, r.PathValue("id"))
 	if err != nil {
 		writeRiskError(w, err)
+		return
+	}
+	if _, err := a.resolveOrganizationScopeSelection(r.Context(), actor, value.Risk.OrganizationScopeID, false); err != nil {
+		writeOrganizationScopeRequestError(w, err, "This risk is not available to your account.")
 		return
 	}
 	httpx.WriteJSON(w, http.StatusOK, a.riskAggregateWithDetails(r.Context(), actor, value))

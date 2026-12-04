@@ -174,6 +174,7 @@ type Scope struct {
 }
 
 type ListFilter struct {
+	CatalogLinkID        string
 	Status               Status
 	Category             string
 	OwnerPrincipalID     string
@@ -203,6 +204,7 @@ type CreateInput struct {
 }
 
 type UpdateInput struct {
+	ChangeRationale  string          `json:"change_rationale,omitempty"`
 	TenantID         string          `json:"tenant_id,omitempty"`
 	LegalEntityID    string          `json:"legal_entity_id,omitempty"`
 	RiskID           string          `json:"risk_id,omitempty"`

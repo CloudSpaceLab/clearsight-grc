@@ -85,11 +85,16 @@ func (r *PostgresRepository) List(ctx context.Context, scope Scope, filter ListF
 		      )=$7)
 		  AND ($9::boolean=false OR r.updated_at<$10 OR (r.updated_at=$10 AND r.id<$11::uuid))
 		  AND (NOT $12::boolean OR r.organization_scope_id=ANY($13::uuid[]))
+AND ($15='' OR EXISTS (
+    SELECT 1 FROM risk_control_links rc
+    WHERE rc.tenant_id=r.tenant_id AND rc.legal_entity_id=r.legal_entity_id
+      AND rc.risk_id=r.id AND rc.catalog_link_id::text=$15
+))
 		ORDER BY r.updated_at DESC,r.id DESC
 		LIMIT $14`,
 		scope.TenantID, scope.LegalEntityID, string(filter.Status), filter.Category, filter.OwnerPrincipalID,
 		filter.Search, string(filter.AppetitePosition), filter.AsOf.UTC(), !cursor.UpdatedAt.IsZero(),
-		cursor.UpdatedAt, cursorID, filter.OrganizationScopeID != "", filter.OrganizationScopeIDs, filter.Limit+1,
+		cursor.UpdatedAt, cursorID, filter.OrganizationScopeID != "", filter.OrganizationScopeIDs, filter.Limit+1, filter.CatalogLinkID,
 	)
 	if err != nil {
 		return Page{}, fmt.Errorf("list risks: %w", err)
