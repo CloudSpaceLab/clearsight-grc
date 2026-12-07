@@ -6,6 +6,7 @@ func (a *API) rcsaRoutes() []routeSpec {
 	return []routeSpec{
 		read("/api/v1/rcsa/cycles", a.listRCSACycles),
 		read("/api/v1/rcsa/cycles/{id}", a.getRCSACycle),
+		read("/api/v1/rcsa/cycles/{id}/first-line-response", a.getRCSAFirstLineResponse),
 		material("/api/v1/rcsa/cycles", "rcsa.cycle.create", a.createRCSACycle, commandPolicy{
 			ObjectType: "RCSA_CYCLE", Responsibility: authority.ResponsibilityOwner,
 			Materiality: 3, BindLegalEntity: true, ActorField: noActorField,

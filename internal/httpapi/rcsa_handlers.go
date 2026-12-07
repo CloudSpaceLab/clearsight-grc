@@ -54,12 +54,18 @@ func (a *API) createRCSACycle(w http.ResponseWriter, r *http.Request) {
 }
 
 type rcsaFirstLineDistributionRequest struct {
+	// The command guard binds this field from verified identity.
+	TenantID        string `json:"tenant_id"`
+	LegalEntityID   string `json:"legal_entity_id,omitempty"`
 	ExpectedVersion int64  `json:"expected_version"`
 	DistributionID  string `json:"distribution_id"`
 }
 
 type rcsaFirstLineCompleteRequest struct {
-	ExpectedVersion int64 `json:"expected_version"`
+	// The command guard binds this field from verified identity.
+	TenantID        string `json:"tenant_id"`
+	LegalEntityID   string `json:"legal_entity_id,omitempty"`
+	ExpectedVersion int64  `json:"expected_version"`
 }
 
 func (a *API) bindRCSAFirstLineDistribution(w http.ResponseWriter, r *http.Request) {
@@ -113,7 +119,10 @@ func (a *API) completeRCSAFirstLine(w http.ResponseWriter, r *http.Request) {
 }
 
 type rcsaChallengeRequest struct {
-	ExpectedVersion int64 `json:"expected_version"`
+	// The command guard binds this field from verified identity.
+	TenantID        string `json:"tenant_id"`
+	LegalEntityID   string `json:"legal_entity_id,omitempty"`
+	ExpectedVersion int64  `json:"expected_version"`
 }
 
 func (a *API) startRCSAChallenge(w http.ResponseWriter, r *http.Request) {

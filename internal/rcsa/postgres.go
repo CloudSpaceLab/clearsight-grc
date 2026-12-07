@@ -6,6 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/CloudSpaceLab/clearsight-grc/internal/risk"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -144,6 +146,34 @@ func (r *PostgresRepository) UpdateCycle(ctx context.Context, scope Scope, next 
 		next.Version, next.UpdatedAt, expected))
 	if err != nil {
 		return Cycle{}, mapPostgresError(err)
+	}
+	if event.Type == EventRatingAccepted {
+		var riskID, likelihoodText, impactText string
+		var riskVersion int64
+		err = tx.QueryRow(ctx, `
+			SELECT population.risk_id::text,population.risk_version,
+			       COALESCE(s.answers->'likelihood'->>'text',''),COALESCE(s.answers->'impact'->>'text','')
+			FROM rcsa_cycle_risks population
+			JOIN capture_response_revisions rr ON rr.id=$2::uuid AND rr.tenant_id=population.tenant_id
+				AND rr.legal_entity_id=population.legal_entity_id AND rr.distribution_id=$3::uuid AND rr.state='FINAL'
+			JOIN capture_submissions s ON s.id=rr.submission_id AND s.tenant_id=rr.tenant_id
+			WHERE population.cycle_id=$1::uuid AND s.submitted_by=$4::uuid
+			  AND (SELECT count(*) FROM rcsa_cycle_risks WHERE cycle_id=$1::uuid)=1`,
+			current.ID, current.FirstLineResponseRevisionID, current.FirstLineDistributionID, current.FirstLineOwnerID).
+			Scan(&riskID, &riskVersion, &likelihoodText, &impactText)
+		likelihood, likelihoodErr := strconv.Atoi(likelihoodText)
+		impact, impactErr := strconv.Atoi(impactText)
+		if err != nil || likelihoodErr != nil || impactErr != nil {
+			return Cycle{}, ErrInvalid
+		}
+		err = risk.PromoteRCSAResidual(ctx, tx, risk.Scope{TenantID: current.TenantID, LegalEntityID: current.LegalEntityID},
+			riskID, riskVersion, likelihood, impact, current.ID, current.FirstLineResponseRevisionID, current.ChallengeMatterID, event.ActorID, event.OccurredAt)
+		if errors.Is(err, risk.ErrVersionConflict) {
+			return Cycle{}, ErrVersionConflict
+		}
+		if err != nil {
+			return Cycle{}, err
+		}
 	}
 	if err := storeHistory(ctx, tx, updated, event); err != nil {
 		return Cycle{}, err

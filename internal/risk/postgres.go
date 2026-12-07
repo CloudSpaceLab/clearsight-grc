@@ -129,13 +129,24 @@ func (r *PostgresRepository) AddAssessment(ctx context.Context, scope Scope, ris
 		return Risk{}, Assessment{}, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
+	updated, saved, err := addAssessmentInTx(ctx, tx, current, expectedVersion, assessment, event)
+	if err != nil {
+		return Risk{}, Assessment{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Risk{}, Assessment{}, err
+	}
+	return updated, saved, nil
+}
+
+func addAssessmentInTx(ctx context.Context, tx pgx.Tx, current Risk, expectedVersion int64, assessment Assessment, event Event) (Risk, Assessment, error) {
 	if current.Version != expectedVersion {
 		return Risk{}, Assessment{}, ErrVersionConflict
 	}
 	if assessment.RiskID != current.ID || assessment.RiskVersion != expectedVersion+1 || event.RiskVersion != expectedVersion+1 {
 		return Risk{}, Assessment{}, ErrInvalid
 	}
-	_, err = tx.Exec(ctx, `
+	_, err := tx.Exec(ctx, `
 		INSERT INTO risk_assessments(
 			id,tenant_id,legal_entity_id,risk_id,risk_version,assessment_kind,method_code,method_version,
 			dimensions,assumptions,evidence_references,confidence,assessed_by,appetite_statement_id,
@@ -156,9 +167,6 @@ func (r *PostgresRepository) AddAssessment(ctx context.Context, scope Scope, ris
 	}
 	event.TenantID, event.LegalEntityID, event.RiskID = updated.TenantID, updated.LegalEntityID, updated.ID
 	if err := storeRiskHistory(ctx, tx, updated, event); err != nil {
-		return Risk{}, Assessment{}, err
-	}
-	if err := tx.Commit(ctx); err != nil {
 		return Risk{}, Assessment{}, err
 	}
 	return updated, assessment, nil

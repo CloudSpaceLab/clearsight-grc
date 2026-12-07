@@ -81,7 +81,7 @@ func (r rcsaPopulationResolver) ResolvePopulation(ctx context.Context, scope rcs
 				continue
 			}
 			population.Controls = append(population.Controls, rcsa.ControlSnapshot{
-				RiskID: current.ID, RiskVersion: current.Version,
+				RiskID: current.ID, RiskVersion: control.RiskVersion,
 				RiskControlLinkID: control.ID, CatalogLinkID: catalogLink.ID,
 				DefinitionID: definition.ID, DefinitionCode: definition.Code, DefinitionName: definition.Name,
 				ProgramID: program.Program.ID, ImplementationID: implementation.ID,

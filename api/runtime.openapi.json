@@ -5748,6 +5748,44 @@
         }
       }
     },
+    "/api/v1/rcsa/cycles/{id}/first-line-response": {
+      "get": {
+        "operationId": "getRCSAFirstLineResponse",
+        "x-clearsight-route-class": "AUTHENTICATED_READ",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "revision_id",
+            "in": "query",
+            "description": "Exact response revision currently pinned to the cycle. Required with artifact_id.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "artifact_id",
+            "in": "query",
+            "description": "Exact evidence artifact attached to the pinned response. Required with revision_id.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pinned response with linked document metadata, or verified file bytes when both query parameters are supplied.",
+            "content": {
+              "application/json": { "schema": { "type": "object" } },
+              "application/octet-stream": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "404": {
+            "description": "Cycle, pinned response, or requested artifact is unavailable to the current actor."
+          }
+        }
+      }
+    },
     "/api/v1/rcsa/cycles/{id}": {
       "get": {
         "operationId": "getRCSACycle",

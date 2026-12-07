@@ -158,6 +158,9 @@ func (a *API) visibleRCSACycleSummaries(ctx context.Context, actor identity.Acto
 		input, ok := rcsaReviewerReadInput(actor, item.Cycle)
 		if ok {
 			pending = append(pending, pendingReview{index: index, input: input})
+			if item.Cycle.ChallengeMatterID != "" {
+				pending = append(pending, pendingReview{index: index, input: rcsaMatterDecisionReadInput(input, item.Cycle.ChallengeMatterID)})
+			}
 		}
 	}
 	if len(pending) == 0 {
@@ -210,9 +213,24 @@ func (a *API) canReadRCSACycle(ctx context.Context, actor identity.Actor, cycle 
 		return false
 	}
 	resolution, err := a.deps.Authority.Resolve(ctx, input)
+	if err == nil && resolution.AllowsPrincipal(actor.PrincipalID) {
+		return true
+	}
+	if cycle.ChallengeMatterID == "" {
+		return false
+	}
+	resolution, err = a.deps.Authority.Resolve(ctx, rcsaMatterDecisionReadInput(input, cycle.ChallengeMatterID))
 	return err == nil && resolution.AllowsPrincipal(actor.PrincipalID)
 }
 
+func rcsaMatterDecisionReadInput(input authority.ResolveInput, matterID string) authority.ResolveInput {
+	input.ObjectType = "MATTER"
+	input.ObjectID = matterID
+	input.Responsibility = authority.ResponsibilityAuthorizer
+	input.DecisionType = "matter.decision.record"
+	input.Materiality = 4
+	return input
+}
 func rcsaReviewerReadInput(actor identity.Actor, cycle rcsa.Cycle) (authority.ResolveInput, bool) {
 	if cycle.Status != rcsa.StatusAwaitingChallenge && cycle.Status != rcsa.StatusCompleted {
 		return authority.ResolveInput{}, false

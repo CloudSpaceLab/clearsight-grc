@@ -20,7 +20,7 @@ func TestRCSARoutesUseGovernedAuthorityContracts(t *testing.T) {
 	seenReads := map[string]bool{}
 	for _, route := range (&API{}).rcsaRoutes() {
 		key := route.Method + " " + route.Path
-		if key == "GET /api/v1/rcsa/cycles" || key == "GET /api/v1/rcsa/cycles/{id}" {
+		if key == "GET /api/v1/rcsa/cycles" || key == "GET /api/v1/rcsa/cycles/{id}" || key == "GET /api/v1/rcsa/cycles/{id}/first-line-response" {
 			seenReads[key] = route.Class == routeAuthenticatedRead
 			continue
 		}

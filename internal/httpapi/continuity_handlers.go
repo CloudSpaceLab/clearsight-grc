@@ -872,13 +872,16 @@ func (a *API) addMatterDecision(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var input continuity.AddDecisionInput
+	var input struct {
+		continuity.AddDecisionInput
+		DecisionID string `json:"decision_id,omitempty"`
+	}
 	if err := httpx.DecodeJSON(w, r, &input); err != nil {
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_request", err.Error())
 		return
 	}
 	input.MatterID = r.PathValue("id")
-	value, err := service.RecordDecisionLifecycle(r.Context(), input)
+	value, err := service.RecordDecisionLifecycle(r.Context(), input.AddDecisionInput)
 	writeContinuityResult(w, value, err, http.StatusCreated)
 }
 

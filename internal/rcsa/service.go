@@ -15,7 +15,7 @@ import (
 type FirstLineDistributionValidator func(context.Context, Scope, Cycle, string) error
 type FirstLineResponseResolver func(context.Context, Scope, Cycle) (string, error)
 type ChallengeMatterResolver func(context.Context, Scope, Cycle, string) (string, error)
-type ChallengeDecisionValidator func(context.Context, Scope, Cycle) error
+type ChallengeDecisionValidator func(context.Context, Scope, Cycle) (string, error)
 
 type Service struct {
 	repo                      Repository
@@ -240,14 +240,27 @@ func (s *Service) CompleteChallenge(ctx context.Context, input CompleteChallenge
 		current.Cycle.ChallengeMatterID == "" {
 		return Cycle{}, ErrInvalid
 	}
-	if err := s.challengeDecision(ctx, scope, current.Cycle); err != nil {
+	outcome, err := s.challengeDecision(ctx, scope, current.Cycle)
+	if err != nil {
 		return Cycle{}, err
 	}
 	next := current.Cycle
 	next.Status = StatusCompleted
+	eventType := EventChallengeCompleted
+	if outcome == ChallengeOptionAcceptFirstLine {
+		eventType = EventRatingAccepted
+	}
+	if outcome == ChallengeOptionRequireChanges {
+		// The previous cycle revision retains the response and challenge Matter.
+		next.Status = StatusDraft
+		next.FirstLineDistributionID = ""
+		next.FirstLineResponseRevisionID = ""
+		next.ChallengeMatterID = ""
+		eventType = EventChallengeReturned
+	}
 	next.Version++
 	next.UpdatedAt = s.now()
-	event, err := newCycleEvent(next, EventChallengeCompleted, actorID, next.UpdatedAt)
+	event, err := newCycleEvent(next, eventType, actorID, next.UpdatedAt)
 	if err != nil {
 		return Cycle{}, err
 	}

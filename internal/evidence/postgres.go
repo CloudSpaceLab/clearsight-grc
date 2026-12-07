@@ -434,6 +434,11 @@ func (r *PostgresRepository) Submit(ctx context.Context, submission Submission) 
 			return SubmissionReceipt{}, ErrNotFound
 		}
 	}
+	if request.SubjectType == "RCSA_CYCLE" && submission.Channel == "INTERNAL" {
+		if err := finalizeInternalRCSAResponse(ctx, tx, request, submission); err != nil {
+			return SubmissionReceipt{}, err
+		}
+	}
 	var version int64
 	if err := tx.QueryRow(ctx, `UPDATE capture_requests SET status='SUBMITTED',version=version+1,updated_at=$3 WHERE id=$1::uuid AND tenant_id=(SELECT id FROM tenants WHERE id::text=$2 OR slug=$2) RETURNING version`, submission.RequestID, submission.TenantID, submission.SubmittedAt).Scan(&version); err != nil {
 		return SubmissionReceipt{}, err

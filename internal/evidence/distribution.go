@@ -17,8 +17,9 @@ const (
 type AccessAssurance string
 
 const (
-	AssuranceLinkPossession AccessAssurance = "LINK_POSSESSION"
-	AssuranceEmailVerified  AccessAssurance = "EMAIL_VERIFIED"
+	AssuranceLinkPossession   AccessAssurance = "LINK_POSSESSION"
+	AssuranceEmailVerified    AccessAssurance = "EMAIL_VERIFIED"
+	AssuranceInternalIdentity AccessAssurance = "INTERNAL_IDENTITY"
 )
 
 type RecipientRole string

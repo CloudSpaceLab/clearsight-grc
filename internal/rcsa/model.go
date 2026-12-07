@@ -115,6 +115,8 @@ const (
 	EventFirstLineCompleted       = "RCSAFirstLineCompleted"
 	EventChallengeMatterBound     = "RCSAChallengeMatterBound"
 	EventChallengeCompleted       = "RCSAChallengeCompleted"
+	EventRatingAccepted           = "RCSARatingAccepted"
+	EventChallengeReturned        = "RCSAChallengeReturned"
 )
 
 type BindFirstLineDistributionInput struct {

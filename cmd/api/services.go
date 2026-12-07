@@ -208,7 +208,7 @@ func configureRCSAChallenge(cycles *rcsa.Service, matters *continuity.Service) {
 				return "", rcsa.ErrInvalid
 			}
 			trusted := continuity.WithTrustedSystemEntityScope(ctx, scope.TenantID, scope.LegalEntityID)
-			triggerKey := "rcsa-challenge:" + cycle.ID
+			triggerKey := rcsaChallengeTriggerKey(cycle)
 			aggregate, err := matters.MatterByTriggerKey(trusted, scope.TenantID, triggerKey)
 			if errors.Is(err, continuity.ErrNotFound) {
 				scopeJSON, marshalErr := json.Marshal(map[string]any{
@@ -258,40 +258,52 @@ func configureRCSAChallenge(cycles *rcsa.Service, matters *continuity.Service) {
 			}
 			return aggregate.Matter.ID, nil
 		},
-		func(ctx context.Context, scope rcsa.Scope, cycle rcsa.Cycle) error {
+		func(ctx context.Context, scope rcsa.Scope, cycle rcsa.Cycle) (string, error) {
 			if matters == nil || cycle.ChallengeMatterID == "" {
-				return rcsa.ErrInvalid
+				return "", rcsa.ErrInvalid
 			}
 			trusted := continuity.WithTrustedSystemEntityScope(ctx, scope.TenantID, scope.LegalEntityID)
 			aggregate, err := matters.GetMatter(trusted, scope.TenantID, cycle.ChallengeMatterID)
 			if err != nil || !validRCSAChallengeMatter(aggregate, scope, cycle) {
-				return rcsa.ErrInvalid
+				return "", rcsa.ErrInvalid
 			}
 			decision := continuity.CurrentDecisionForType(aggregate.Decisions, rcsa.ChallengeDecisionType)
 			if decision == nil || decision.AuthorityPrincipalID == "" || decision.AuthorityPrincipalID == cycle.FirstLineOwnerID {
-				return rcsa.ErrInvalid
+				return "", rcsa.ErrInvalid
 			}
 			switch decision.Status {
 			case continuity.DecisionApproved, continuity.DecisionConditionallyApproved, continuity.DecisionRejected:
 			default:
-				return rcsa.ErrInvalid
+				return "", rcsa.ErrInvalid
 			}
 			switch decision.SelectedOption {
-			case rcsa.ChallengeOptionAcceptFirstLine, rcsa.ChallengeOptionRequireChanges, rcsa.ChallengeOptionDeficiencyConfirmed:
-				return nil
+			case rcsa.ChallengeOptionAcceptFirstLine:
+				if decision.Status != continuity.DecisionApproved {
+					return "", rcsa.ErrInvalid
+				}
+				return decision.SelectedOption, nil
+			case rcsa.ChallengeOptionRequireChanges, rcsa.ChallengeOptionDeficiencyConfirmed:
+				return decision.SelectedOption, nil
 			default:
-				return rcsa.ErrInvalid
+				return "", rcsa.ErrInvalid
 			}
 		},
 	)
 }
 
+func rcsaChallengeTriggerKey(cycle rcsa.Cycle) string {
+	key := "rcsa-challenge:" + cycle.ID
+	if cycle.Version > 3 {
+		return key + ":" + cycle.FirstLineResponseRevisionID
+	}
+	return key
+}
 func validRCSAChallengeMatter(aggregate continuity.MatterAggregate, scope rcsa.Scope, cycle rcsa.Cycle) bool {
 	matter := aggregate.Matter
 	if matter.ID == "" || matter.TenantID != cycle.TenantID || matter.LegalEntityID != cycle.LegalEntityID ||
 		matter.LegalEntityID != scope.LegalEntityID || matter.Type != continuity.MatterRiskSituation ||
 		matter.SourceType != "RCSA_CYCLE" || matter.SourceID != cycle.ID ||
-		matter.TriggerType != "RCSA_CHALLENGE_REQUIRED" || matter.TriggerKey != "rcsa-challenge:"+cycle.ID {
+		matter.TriggerType != "RCSA_CHALLENGE_REQUIRED" || (matter.TriggerKey != "rcsa-challenge:"+cycle.ID && matter.TriggerKey != "rcsa-challenge:"+cycle.ID+":"+cycle.FirstLineResponseRevisionID) {
 		return false
 	}
 	var metadata struct {
@@ -312,18 +324,18 @@ func configureRCSAFirstLine(cycles *rcsa.Service, distributions *evidence.Distri
 		return
 	}
 	cycles.ConfigureFirstLine(
-		func(ctx context.Context, scope rcsa.Scope, cycle rcsa.Cycle, distributionID string) error {
+		func(ctx context.Context, _ rcsa.Scope, cycle rcsa.Cycle, distributionID string) error {
 			if distributions == nil {
 				return rcsa.ErrInvalid
 			}
-			bundle, err := distributions.Get(ctx, scope.TenantID, scope.LegalEntityID, distributionID)
+			bundle, err := distributions.Get(ctx, cycle.TenantID, cycle.LegalEntityID, distributionID)
 			if err != nil {
 				return rcsa.ErrInvalid
 			}
 			distribution := bundle.Distribution
 			if distribution.ID != distributionID || distribution.SubjectType != "RCSA_CYCLE" ||
-				distribution.SubjectID != cycle.ID || distribution.LegalEntityID != scope.LegalEntityID ||
-				(distribution.Status != evidence.DistributionOpen && distribution.Status != evidence.DistributionCompleted) {
+				distribution.SubjectID != cycle.ID || distribution.TenantID != cycle.TenantID || distribution.LegalEntityID != cycle.LegalEntityID ||
+				distribution.Status != evidence.DistributionOpen {
 				return rcsa.ErrInvalid
 			}
 			for _, recipient := range bundle.Recipients {
@@ -336,11 +348,11 @@ func configureRCSAFirstLine(cycles *rcsa.Service, distributions *evidence.Distri
 			}
 			return rcsa.ErrInvalid
 		},
-		func(ctx context.Context, scope rcsa.Scope, cycle rcsa.Cycle) (string, error) {
+		func(ctx context.Context, _ rcsa.Scope, cycle rcsa.Cycle) (string, error) {
 			if distributions == nil || cycle.FirstLineDistributionID == "" {
 				return "", rcsa.ErrInvalid
 			}
-			bundle, err := distributions.Get(ctx, scope.TenantID, scope.LegalEntityID, cycle.FirstLineDistributionID)
+			bundle, err := distributions.Get(ctx, cycle.TenantID, cycle.LegalEntityID, cycle.FirstLineDistributionID)
 			if err != nil {
 				return "", rcsa.ErrInvalid
 			}
@@ -349,7 +361,7 @@ func configureRCSAFirstLine(cycles *rcsa.Service, distributions *evidence.Distri
 				distribution.Status != evidence.DistributionCompleted {
 				return "", rcsa.ErrInvalid
 			}
-			revisions, err := distributions.ListResponseRevisions(ctx, scope.TenantID, scope.LegalEntityID, distribution.ID, 100)
+			revisions, err := distributions.ListResponseRevisions(ctx, cycle.TenantID, cycle.LegalEntityID, distribution.ID, 100)
 			if err != nil {
 				return "", rcsa.ErrInvalid
 			}

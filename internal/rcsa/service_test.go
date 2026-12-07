@@ -204,12 +204,12 @@ func TestChallengeLifecycleRequiresIndependentActorAndTerminalDecision(t *testin
 			}
 			return "matter-challenge-1", nil
 		},
-		func(_ context.Context, scope Scope, cycle Cycle) error {
+		func(_ context.Context, scope Scope, cycle Cycle) (string, error) {
 			if !allowCompletion || scope != (Scope{TenantID: "bank", LegalEntityID: "entity-a"}) ||
 				cycle.ChallengeMatterID != "matter-challenge-1" {
-				return ErrInvalid
+				return "", ErrInvalid
 			}
-			return nil
+			return ChallengeOptionAcceptFirstLine, nil
 		},
 	)
 	created, err := service.Create(context.Background(), CreateInput{
