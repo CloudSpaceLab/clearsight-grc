@@ -59,7 +59,7 @@ func formContractWithScoring(presentation formcontract.Presentation, scoringMode
 	contractFields := make([]formcontract.Field, len(fields))
 	for index, field := range fields {
 		contractFields[index] = formcontract.Field{
-			ID: field.ID, SectionID: field.SectionID, Label: field.Label, Type: formcontract.Type(field.Type), Required: field.Required, AnswerValidityDays: field.AnswerValidityDays, ValidationBinding: field.ValidationBinding,
+			ID: field.ID, SectionID: field.SectionID, Label: field.Label, Type: formcontract.Type(field.Type), Required: field.Required, AllowUnavailable: field.AllowUnavailable, AllowNotApplicable: field.AllowNotApplicable, AnswerValidityDays: field.AnswerValidityDays, ValidationBinding: field.ValidationBinding,
 			Rows: append([]string(nil), field.Rows...), Columns: append([]string(nil), field.Columns...), ScaleMax: field.ScaleMax, Image: field.Image,
 			Description: field.Description, Options: append([]string(nil), field.Options...), AcceptedFormats: append([]string(nil), field.AcceptedFormats...),
 			Attestation: field.Attestation, Constraints: field.Constraints, Condition: field.Condition, Scoring: field.Scoring, Assessment: field.Assessment,
@@ -74,6 +74,8 @@ func applyContractField(target *Field, source formcontract.Field) {
 	target.Label = source.Label
 	target.Type = string(source.Type)
 	target.Required = source.Required
+	target.AllowUnavailable = source.AllowUnavailable
+	target.AllowNotApplicable = source.AllowNotApplicable
 	target.AnswerValidityDays = source.AnswerValidityDays
 	target.ValidationBinding = source.ValidationBinding
 	target.Rows = append([]string(nil), source.Rows...)
@@ -145,6 +147,12 @@ func (s *Service) validateAnswerSet(ctx context.Context, request Request, answer
 
 	for _, field := range visible {
 		answer, exists := answers[field.ID]
+		if answer.Availability != "" {
+			if request.SubjectType != "BRANCH_KRI_RETURN" || answer.Answered() || len(strings.TrimSpace(answer.AvailabilityReason)) < 10 || len(answer.AvailabilityReason) > 2000 || !(answer.Availability == "UNAVAILABLE" && field.AllowUnavailable || answer.Availability == "NOT_APPLICABLE" && field.AllowNotApplicable) {
+				return fmt.Errorf("%s: choose an availability permitted by the pinned question revision and provide a reason", field.Label)
+			}
+			continue
+		}
 		if requireComplete && field.Required && (!exists || !answer.Answered()) && !CollectionFieldFulfilled(requestByID[field.ID], s.now().UTC()) {
 			return fmt.Errorf("%s is required", field.Label)
 		}

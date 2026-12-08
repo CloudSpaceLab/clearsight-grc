@@ -614,6 +614,9 @@ func (a *API) createMatter(w http.ResponseWriter, r *http.Request) {
 	if !a.validateMatterOrganizationScope(w, r, input.OrganizationScopeID) {
 		return
 	}
+	if input.SourceType == "BRANCH_KRI_RETURN" && !a.bindBranchKRIFollowup(w, r, &input) {
+		return
+	}
 	if input.SourceType == "ASSESSMENT_REVIEW" {
 		if _, _, err := a.bindMonitoringProgram(r, input.ProgramID); err != nil {
 			writeMonitoringScopeError(w, err)

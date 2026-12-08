@@ -263,6 +263,23 @@ func evaluateScoreProfile(profile ScoreProfile, contract Contract, answers map[s
 		out.ContributionResults = append(out.ContributionResults, contribution)
 	}
 	for _, c := range profile.Contributions {
+		if a := answers[c.Predicate.FieldID]; a.Availability != "" {
+			eligible := false
+			for _, f := range contract.Fields {
+				if f.ID == c.Predicate.FieldID {
+					eligible = a.Availability == "NOT_APPLICABLE" && f.AllowNotApplicable || a.Availability == "UNAVAILABLE" && f.AllowUnavailable
+				}
+			}
+			if !eligible || a.Answered() || len(strings.TrimSpace(a.AvailabilityReason)) < 10 {
+				return AdvancedScoreResult{}, invalid("availability is not permitted by the pinned question")
+			}
+			if a.Availability == "NOT_APPLICABLE" {
+				continue
+			}
+			total += float64(c.Weight)
+			out.ContributionResults = append(out.ContributionResults, ContributionResult{ID: c.ID, Outcome: ScoreIndeterminate, Weight: c.Weight})
+			continue
+		}
 		if hidden(c.Predicate, vis) {
 			out.ContributionResults = append(out.ContributionResults, ContributionResult{ID: c.ID, Outcome: ScoreIndeterminate})
 			continue

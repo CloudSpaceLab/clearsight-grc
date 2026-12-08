@@ -884,11 +884,7 @@ func (s *Service) evaluateFormSubmission(ctx context.Context, check MonitoringCh
 			fields = append(fields, *field.Scoring)
 		}
 	}
-	evaluation, err := EvaluateForm(fields, submission.Answers, check.Thresholds)
-	if err != nil {
-		return MonitoringResult{}, err
-	}
-	measurement, err := CaptureFormMeasurement(check.Measurement, form.Fields, submission.Answers)
+	evaluation, measurement, err := evaluateFormObservation(check, form.Fields, fields, submission.Answers)
 	if err != nil {
 		return MonitoringResult{}, err
 	}

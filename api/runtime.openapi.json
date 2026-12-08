@@ -1219,6 +1219,110 @@
             "type": "boolean"
           }
         }
+      },
+      "BranchKRICycleInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "reporting_month",
+          "submission_deadline",
+          "form_id",
+          "form_version",
+          "assignments"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 240
+          },
+          "reporting_month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "submission_deadline": {
+            "type": "string",
+            "format": "date",
+            "description": "Must be after the reporting month ends."
+          },
+          "form_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "form_version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Approved active form revision, pinned at creation."
+          },
+          "program_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional active Program already readable by the verified creator in the same tenant and legal entity. Linking does not grant Program access."
+          },
+          "program_version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Required with program_id; stale versions are rejected. Program name is read by V1, not accepted from the request."
+          },
+          "assignments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "branch_id",
+                "respondent_id",
+                "reviewer_id"
+              ],
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "respondent_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reviewer_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Must differ from respondent. Creator and both participants require current branch access."
+                },
+                "region": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "directorate": {
+                  "type": "string",
+                  "maxLength": 160
+                }
+              }
+            }
+          }
+        }
+      },
+      "BranchKRIAnswerAvailability": {
+        "type": "object",
+        "required": [
+          "availability",
+          "availability_reason"
+        ],
+        "description": "Only available on Branch KRI fields whose pinned form revision permits the selected availability. A declaration contains no measured value; unavailable remains indeterminate and N/A is excluded from applicable aggregates. Reported zero remains measured.",
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": [
+              "UNAVAILABLE",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "availability_reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          }
+        }
       }
     }
   },
@@ -4153,8 +4257,14 @@
       }
     },
     "/api/v1/forms/distributions/{id}/offline-returns": {
-      "get": {"operationId": "listOfflineReturns", "x-clearsight-route-class": "AUTHENTICATED_READ"},
-      "post": {"operationId": "manageOfflineReturn", "x-clearsight-route-class": "MATERIAL_COMMAND"}
+      "get": {
+        "operationId": "listOfflineReturns",
+        "x-clearsight-route-class": "AUTHENTICATED_READ"
+      },
+      "post": {
+        "operationId": "manageOfflineReturn",
+        "x-clearsight-route-class": "MATERIAL_COMMAND"
+      }
     },
     "/api/v1/forms/distributions/{id}/amend": {
       "post": {
@@ -4846,15 +4956,46 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["tenant_id", "requirement_version", "submission_id", "review_id", "conclusion", "rationale"],
+                "required": [
+                  "tenant_id",
+                  "requirement_version",
+                  "submission_id",
+                  "review_id",
+                  "conclusion",
+                  "rationale"
+                ],
                 "properties": {
-                  "tenant_id": {"type": "string"},
-                  "requirement_version": {"type": "integer", "minimum": 1},
-                  "submission_id": {"type": "string", "format": "uuid"},
-                  "review_id": {"type": "string", "format": "uuid"},
-                  "conclusion": {"enum": ["SATISFIED", "PARTIALLY_SATISFIED", "NOT_SATISFIED"]},
-                  "coverage_confirmed": {"type": "boolean", "description": "Must be true to record Satisfied."},
-                  "rationale": {"type": "string", "minLength": 10, "maxLength": 2000}
+                  "tenant_id": {
+                    "type": "string"
+                  },
+                  "requirement_version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "submission_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "review_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "conclusion": {
+                    "enum": [
+                      "SATISFIED",
+                      "PARTIALLY_SATISFIED",
+                      "NOT_SATISFIED"
+                    ]
+                  },
+                  "coverage_confirmed": {
+                    "type": "boolean",
+                    "description": "Must be true to record Satisfied."
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 2000
+                  }
                 }
               }
             }
@@ -5689,6 +5830,127 @@
         }
       }
     },
+    "/api/v1/branch-kri/returns/{id}/capture": {
+      "post": {
+        "operationId": "openBranchKRICapture",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Internal pinned form request for the assigned branch respondent."
+          }
+        }
+      }
+    },
+    "/api/v1/branch-kri/returns/{id}/review": {
+      "post": {
+        "operationId": "reviewBranchKRIReturn",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Independent review decision recorded against the exact submitted response."
+          }
+        }
+      }
+    },
+    "/api/v1/branch-kri/returns/{id}/context": {
+      "post": {
+        "operationId": "saveBranchKRIContext",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versioned draft context saved by the assigned return owner."
+          }
+        }
+      }
+    },
+    "/api/v1/branch-kri/returns": {
+      "get": {
+        "operationId": "listBranchKRIReturns",
+        "x-clearsight-route-class": "AUTHENTICATED_READ",
+        "parameters": [
+          {
+            "name": "organization_scope_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "return_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reporting returns visible to their creator or named participants in the selected branch."
+          }
+        }
+      }
+    },
+    "/api/v1/branch-kri/cycles": {
+      "post": {
+        "operationId": "createBranchKRICycle",
+        "x-clearsight-route-class": "MATERIAL_COMMAND",
+        "responses": {
+          "201": {
+            "description": "Reporting cycle and branch return slots created."
+          },
+          "403": {
+            "description": "The actor or a named assignee lacks branch authority."
+          },
+          "409": {
+            "description": "A return already exists for the branch and month."
+          },
+          "422": {
+            "description": "Pinned form, Program revision or branch assignments are no longer eligible. No cycle is created."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchKRICycleInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/rcsa/cycles": {
       "post": {
         "operationId": "createRCSACycle",
@@ -5757,27 +6019,42 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "revision_id",
             "in": "query",
             "description": "Exact response revision currently pinned to the cycle. Required with artifact_id.",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "name": "artifact_id",
             "in": "query",
             "description": "Exact evidence artifact attached to the pinned response. Required with revision_id.",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "Pinned response with linked document metadata, or verified file bytes when both query parameters are supplied.",
             "content": {
-              "application/json": { "schema": { "type": "object" } },
-              "application/octet-stream": { "schema": { "type": "string", "format": "binary" } }
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
             }
           },
           "404": {
@@ -6093,6 +6370,27 @@
       "get": {
         "operationId": "listStarterRespondentUnits",
         "x-clearsight-route-class": "AUTHENTICATED_READ"
+      }
+    },
+    "/api/v1/branch-kri/returns/{id}/correction": {
+      "post": {
+        "operationId": "startBranchKRICorrection",
+        "x-clearsight-route-class": "AUTHENTICATED_WRITE",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Correction opened; last accepted response retained in reporting until independent approval."
+          }
+        }
       }
     }
   }

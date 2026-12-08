@@ -194,6 +194,8 @@ type RecordBaseline struct {
 }
 
 type Field struct {
+	AllowUnavailable     bool                              `json:"allow_unavailable,omitempty"`
+	AllowNotApplicable   bool                              `json:"allow_not_applicable,omitempty"`
 	ValidationBinding    *formcontract.ValidationBinding   `json:"validation_binding,omitempty"`
 	AnswerValidityDays   int                               `json:"answer_validity_days,omitempty"`
 	Rows                 []string                          `json:"rows,omitempty"`

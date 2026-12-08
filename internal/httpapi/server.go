@@ -14,6 +14,7 @@ import (
 	"github.com/CloudSpaceLab/clearsight-grc/internal/authority"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/autonomy"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/bankverticals"
+	"github.com/CloudSpaceLab/clearsight-grc/internal/branchkri"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/commandauth"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/continuity"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/controlcatalog"
@@ -109,6 +110,7 @@ type Dependencies struct {
 	Reporting               *reporting.Service
 	Risk                    *risk.Service
 	RCSA                    *rcsa.Service
+	BranchKRI               branchkri.Creator
 	OperationalLoss         *oploss.Service
 	ControlCatalog          *controlcatalog.Service
 	FrameworkCatalog        FrameworkEditionReader

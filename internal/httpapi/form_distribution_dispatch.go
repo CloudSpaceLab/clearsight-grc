@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/CloudSpaceLab/clearsight-grc/internal/evidence"
 	"github.com/CloudSpaceLab/clearsight-grc/internal/platform/httpx"
@@ -19,6 +20,10 @@ func (a *API) dispatchFormDistribution(w http.ResponseWriter, r *http.Request) {
 	var request createFormDistributionRequest
 	if err := httpx.DecodeJSON(w, r, &request); err != nil {
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_request", "The distribution request must be valid JSON.")
+		return
+	}
+	if strings.EqualFold(strings.TrimSpace(request.SubjectType), "BRANCH_KRI_RETURN") {
+		httpx.WriteError(w, http.StatusForbidden, "branch_kri_reserved", "Open the branch return to start its assigned response.")
 		return
 	}
 	legalEntityID, ok := distributionLegalEntity(w, r, actor, request.LegalEntityID)

@@ -205,6 +205,10 @@ func (a *API) submitEvidenceRequest(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteError(w, http.StatusNotFound, "not_found", "Evidence request not found.")
 			return
 		}
+		if request.SubjectType == "BRANCH_KRI_RETURN" && !a.canSubmitBranchKRIResponse(r, actor, request.SubjectID) {
+			httpx.WriteError(w, http.StatusForbidden, "branch_kri_capture_forbidden", "This return is outside your current branch assignment.")
+			return
+		}
 		input.TenantID = actor.TenantID
 		input.LegalEntityID = request.LegalEntityID
 		input.SubmittedBy = actor.PrincipalID

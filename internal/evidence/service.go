@@ -357,6 +357,9 @@ func (s *Service) Submit(ctx context.Context, submission Submission) (Submission
 	if err := s.validateAnswers(ctx, request, submission.Answers); err != nil {
 		return SubmissionReceipt{}, err
 	}
+	if err := validateBranchKRIAnswers(request, submission.Answers); err != nil {
+		return SubmissionReceipt{}, err
+	}
 	if err := validateControlTestAnswers(request, submission.Answers); err != nil {
 		return SubmissionReceipt{}, err
 	}

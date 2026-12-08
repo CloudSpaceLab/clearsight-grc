@@ -269,6 +269,8 @@ type CheckRecipe struct {
 	Window    string `json:"window"`
 }
 type Field struct {
+	AllowUnavailable   bool                 `json:"allow_unavailable,omitempty"`
+	AllowNotApplicable bool                 `json:"allow_not_applicable,omitempty"`
 	CheckRecipe        *CheckRecipe         `json:"check_recipe,omitempty"`
 	AnswerValidityDays int                  `json:"answer_validity_days,omitempty"`
 	ValidationBinding  *ValidationBinding   `json:"validation_binding,omitempty"`
@@ -312,10 +314,12 @@ type DocumentAnswer struct {
 }
 
 type AnswerValue struct {
-	Text        *string         `json:"text,omitempty"`
-	Values      []string        `json:"values,omitempty"`
-	ArtifactIDs []string        `json:"artifact_ids,omitempty"`
-	Document    *DocumentAnswer `json:"document,omitempty"`
+	Availability       string          `json:"availability,omitempty"`
+	AvailabilityReason string          `json:"availability_reason,omitempty"`
+	Text               *string         `json:"text,omitempty"`
+	Values             []string        `json:"values,omitempty"`
+	ArtifactIDs        []string        `json:"artifact_ids,omitempty"`
+	Document           *DocumentAnswer `json:"document,omitempty"`
 }
 
 func TextAnswer(value string) AnswerValue {

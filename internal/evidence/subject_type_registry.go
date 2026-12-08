@@ -9,7 +9,7 @@ type CanonicalSubjectTypeRegistry struct{}
 
 func (CanonicalSubjectTypeRegistry) SupportsSubjectType(subjectType string) bool {
 	switch strings.ToUpper(strings.TrimSpace(subjectType)) {
-	case "PROGRAM", "MATTER", "VENDOR_RELATIONSHIP", "RCSA_CYCLE":
+	case "PROGRAM", "MATTER", "VENDOR_RELATIONSHIP", "RCSA_CYCLE", "BRANCH_KRI_RETURN":
 		return true
 	default:
 		return false

@@ -434,8 +434,8 @@ func (r *PostgresRepository) Submit(ctx context.Context, submission Submission) 
 			return SubmissionReceipt{}, ErrNotFound
 		}
 	}
-	if request.SubjectType == "RCSA_CYCLE" && submission.Channel == "INTERNAL" {
-		if err := finalizeInternalRCSAResponse(ctx, tx, request, submission); err != nil {
+	if (request.SubjectType == "RCSA_CYCLE" || request.SubjectType == "BRANCH_KRI_RETURN") && submission.Channel == "INTERNAL" {
+		if err := finalizeAssignedInternalResponse(ctx, tx, request, submission); err != nil {
 			return SubmissionReceipt{}, err
 		}
 	}
