@@ -1,5 +1,7 @@
 # Running ClearSight locally
 
+For the isolated hosted demo, see [Restricted staging](deploy/STAGING.md).
+
 ## Start
 
 Run these commands from the `rust-demo/` directory. The Compose project is

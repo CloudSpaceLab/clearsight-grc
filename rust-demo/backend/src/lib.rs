@@ -61,9 +61,14 @@ pub async fn connect(config: &Config) -> Result<DatabaseConnection, &'static str
 
 pub fn router(db: DatabaseConnection, config: &Config) -> Router {
     let identity = identity::Identity::new(db.clone(), config.origin.clone());
+    let probe = if config.environment() == Environment::HostedDemo {
+        "SELECT 1 FROM workspace_states LIMIT 1"
+    } else {
+        "SELECT 1"
+    };
     let health = Router::new()
         .route("/health/live", get(|| async { StatusCode::NO_CONTENT }))
-        .route("/health/ready", get(readiness))
+        .route("/health/ready", get(move |state| readiness(state, probe)))
         .with_state(db);
     // The preserved application is the fallback, so every path that is not an
     // API route or a health probe resolves against the embedded frontend.
@@ -73,8 +78,8 @@ pub fn router(db: DatabaseConnection, config: &Config) -> Router {
     health.merge(api::router(identity)).merge(pages)
 }
 
-async fn readiness(State(db): State<DatabaseConnection>) -> StatusCode {
-    let query = Statement::from_string(DbBackend::MySql, "SELECT 1");
+async fn readiness(State(db): State<DatabaseConnection>, probe: &str) -> StatusCode {
+    let query = Statement::from_string(DbBackend::MySql, probe);
     match timeout(Duration::from_secs(2), db.query_one_raw(query)).await {
         Ok(Ok(Some(_))) => StatusCode::NO_CONTENT,
         _ => StatusCode::SERVICE_UNAVAILABLE,

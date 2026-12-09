@@ -9,6 +9,7 @@ use url::Url;
 pub enum Environment {
     Development,
     Test,
+    HostedDemo,
 }
 
 pub struct Config {
@@ -26,7 +27,8 @@ impl Config {
         let environment = match app_env.as_str() {
             "development" => Environment::Development,
             "test" => Environment::Test,
-            _ => return Err("APP_ENV must be development or test in Phase 5"),
+            "hosted-demo" => Environment::HostedDemo,
+            _ => return Err("APP_ENV must be development, test, or hosted-demo"),
         };
 
         let host: IpAddr = env::var("APP_HOST")
@@ -53,14 +55,7 @@ impl Config {
         )?;
 
         let raw_origin = env::var("APP_ORIGIN").unwrap_or_else(|_| format!("http://127.0.0.1:{port}"));
-        let url = Url::parse(&raw_origin).map_err(|_| "Invalid APP_ORIGIN")?;
-        let origin = url.origin().ascii_serialization();
-        if raw_origin.trim_end_matches('/') != origin
-            || (url.scheme() != "https"
-                && !(url.scheme() == "http" && matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"))))
-        {
-            return Err("APP_ORIGIN must be an HTTPS origin or development loopback HTTP origin");
-        }
+        let origin = validate_origin(environment, &raw_origin)?;
 
         Ok(Self {
             environment,
@@ -79,6 +74,25 @@ impl Config {
     pub fn bind_address(&self) -> SocketAddr {
         self.bind
     }
+
+    pub fn validate_server_account(&self) -> Result<(), &'static str> {
+        if self.environment == Environment::HostedDemo && self.database_username != "clearsight_demo_app" {
+            return Err("The hosted demo server requires the runtime MySQL account");
+        }
+        Ok(())
+    }
+}
+
+fn validate_origin(environment: Environment, raw: &str) -> Result<String, &'static str> {
+    let url = Url::parse(raw).map_err(|_| "Invalid APP_ORIGIN")?;
+    let origin = url.origin().ascii_serialization();
+    let local_http = environment != Environment::HostedDemo
+        && url.scheme() == "http"
+        && matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
+    if raw.trim_end_matches('/') != origin || (url.scheme() != "https" && !local_http) {
+        return Err("APP_ORIGIN must be an HTTPS origin, or loopback HTTP for local development and tests");
+    }
+    Ok(origin)
 }
 
 fn required(key: &'static str) -> Result<String, &'static str> {
@@ -116,19 +130,37 @@ fn validate_environment_target(
         && parsed.port() == Some(3306)
         && schema == "clearsight_test"
         && account == "clearsight_test_app";
+    let hosted_target = schema == "clearsight_demo"
+        && matches!(account, "clearsight_demo_app" | "clearsight_demo_migrate")
+        && parsed.host_str() == Some("mysql")
+        && parsed.port() == Some(3306);
     match environment {
         Environment::Test if test_target && parsed.query().is_none() => Ok(()),
+        Environment::HostedDemo if hosted_target && parsed.query().is_none() => Ok(()),
         Environment::Development
-            if schema != "clearsight_test"
-                && account != "clearsight_test_app"
+            if !matches!(schema, "clearsight_test" | "clearsight_demo")
+                && !matches!(account, "clearsight_test_app" | "clearsight_demo_app" | "clearsight_demo_migrate")
                 && parsed.host_str() != Some("mysql-test") => Ok(()),
-        _ => Err("Development and isolated Compose test database targets must be distinct"),
+        _ => Err("The configured MySQL target does not match APP_ENV"),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Environment, validate_database_url, validate_environment_target};
+    use super::{Environment, validate_database_url, validate_environment_target, validate_origin};
+
+    #[test]
+    fn hosted_demo_requires_https_and_its_dedicated_mysql_target() {
+        let staging = "https://localhost:14443";
+        assert_eq!(validate_origin(Environment::HostedDemo, staging).as_deref(), Ok(staging));
+        assert!(validate_origin(Environment::HostedDemo, "http://localhost:14443").is_err());
+        let account = "clearsight_demo_app";
+        let schema = "clearsight_demo";
+        let target = "mysql://clearsight_demo_app:example@mysql:3306/clearsight_demo";
+        assert!(validate_environment_target(Environment::HostedDemo, target, schema, account).is_ok());
+        assert!(validate_environment_target(Environment::Development, target, schema, account).is_err());
+        assert!(validate_environment_target(Environment::HostedDemo, target, "clearsight_dev", account).is_err());
+    }
 
     #[test]
     fn only_compose_test_target_is_accepted_for_testing() {

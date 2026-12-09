@@ -31,6 +31,7 @@ async fn run() -> Result<(), &'static str> {
         tracing::info!("Database command completed");
         return Ok(());
     }
+    config.validate_server_account()?;
     let demo_init = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.env.demo-init"));
     if config.environment() == clearsight_backend::Environment::Development && demo_init.is_file() {
         // Only an explicit local operator request enables migration and demo seeding.

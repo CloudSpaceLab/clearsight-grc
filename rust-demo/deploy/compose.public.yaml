@@ -1,0 +1,11 @@
+name: clearsight-rust-demo
+
+services:
+  migrate:
+    environment:
+      APP_ORIGIN: https://clearsight.cloudspacetechs.com
+  backend:
+    environment:
+      APP_ORIGIN: https://clearsight.cloudspacetechs.com
+    ports:
+      - "127.0.0.1:14444:8080"
