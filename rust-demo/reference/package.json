@@ -1,0 +1,17 @@
+{
+  "name": "clearsight-frontend-baseline",
+  "private": true,
+  "scripts": {
+    "capture": "node playwright/run.cjs capture",
+    "compare": "node playwright/run.cjs compare",
+    "behavior": "node playwright/run.cjs behavior",
+    "plan": "node playwright/run.cjs plan",
+    "verify": "node playwright/run.cjs verify",
+    "source-tests": "python3 playwright/source_tests.py",
+    "preflight": "node playwright/preflight.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "pngjs": "5.0.0"
+  }
+}

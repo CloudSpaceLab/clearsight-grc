@@ -1,0 +1,299 @@
+openapi: 3.1.1
+info:
+  title: ClearSight running foundation API
+  version: 0.6.0
+servers:
+  - url: /api/v1
+paths:
+  /:
+    get:
+      operationId: getApiInfo
+      responses:
+        '200':
+          description: Running API version and documentation URL
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [apiVersion, openApiUrl]
+                properties:
+                  apiVersion:
+                    const: v1
+                  openApiUrl:
+                    const: /api/v1/openapi.yaml
+  /auth/bootstrap:
+    get:
+      operationId: authBootstrap
+      summary: Issue a single-use pre-authentication CSRF challenge
+      description: >-
+        Sets a short-lived pre-authentication cookie and returns the matching
+        CSRF proof. Sign-in consumes the challenge exactly once.
+      responses:
+        '200':
+          description: A pre-authentication challenge
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Challenge'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /auth/session:
+    post:
+      operationId: login
+      summary: Sign in and open a session
+      description: >-
+        Requires the pre-authentication cookie, its CSRF proof and a same-origin
+        request. Responses do not distinguish an unknown address from a wrong
+        password, and a password is always hashed so timing does not either.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: {type: string, format: email, maxLength: 254}
+                password: {type: string, minLength: 1, maxLength: 1024, format: password}
+                organizationId: {type: string, format: uuid}
+      responses:
+        '200':
+          description: The session was opened and its cookie set
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        '401': {$ref: '#/components/responses/SessionRequired'}
+        '403': {$ref: '#/components/responses/CsrfRejected'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+    get:
+      operationId: readSession
+      summary: Read the current session and refresh its CSRF proof
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: The live session
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        '401': {$ref: '#/components/responses/SessionRequired'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+    delete:
+      operationId: logout
+      summary: Revoke the current session
+      security: [{sessionCookie: []}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      responses:
+        '204': {description: The session was revoked and its cookie cleared}
+        '401': {$ref: '#/components/responses/SessionRequired'}
+        '403': {$ref: '#/components/responses/CsrfRejected'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /me/live-workspace:
+    get:
+      operationId: readLiveWorkspace
+      summary: Read the signed-in actor, their organization and its locations
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: Server-derived workspace identity
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [actor, organization, locations]
+                properties:
+                  actor: {$ref: '#/components/schemas/Person'}
+                  organization: {$ref: '#/components/schemas/Person'}
+                  locations:
+                    type: array
+                    maxItems: 100
+                    items: {$ref: '#/components/schemas/Person'}
+        '401': {$ref: '#/components/responses/SessionRequired'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /workspace/state:
+    get:
+      operationId: readWorkspaceState
+      summary: Read the organization's workspace records
+      description: >-
+        Returns the stored workspace document for the organization the session
+        belongs to, with the version to supply on the next write. A version of
+        zero with a null state means the organization has no document yet.
+        Scope comes from the session; it is never taken from the request.
+      security: [{sessionCookie: []}]
+      responses:
+        '200':
+          description: The stored document and its version
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkspaceState'}
+        '401': {$ref: '#/components/responses/SessionRequired'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+    put:
+      operationId: writeWorkspaceState
+      summary: Replace the organization's workspace records
+      description: >-
+        Compare-and-set on the version last read. A version of zero creates the
+        first document. A write carrying any other version is applied only if it
+        still matches the stored one, so a concurrent writer is told to refresh
+        instead of silently overwriting the other session's work.
+      security: [{sessionCookie: []}]
+      parameters: [{$ref: '#/components/parameters/CsrfToken'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, state]
+              properties:
+                version:
+                  type: integer
+                  minimum: 0
+                  description: The version last read; zero creates the first document.
+                state:
+                  type: object
+                  description: The workspace document, at most 4 MiB encoded.
+      responses:
+        '200':
+          description: The document was stored
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [version]
+                properties:
+                  version: {type: integer, minimum: 1}
+        '401': {$ref: '#/components/responses/SessionRequired'}
+        '403': {$ref: '#/components/responses/CsrfRejected'}
+        '409':
+          description: The stored document moved on; re-read it before writing
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '413': {$ref: '#/components/responses/TooLarge'}
+        '415': {$ref: '#/components/responses/UnsupportedMediaType'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /openapi.yaml:
+    get:
+      operationId: getFoundationOpenApi
+      responses:
+        '200':
+          description: Running API contract in YAML
+          content:
+            application/yaml:
+              schema:
+                type: string
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: clearsight-local-session
+      description: >-
+        An opaque, revocable session identifier. HttpOnly and SameSite=Strict,
+        and Secure with the `__Host-` prefix when served over HTTPS. State
+        changes additionally require the `X-CSRF-Token` header and a
+        same-origin `Origin`.
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: The CSRF proof returned with the session.
+      schema: {type: string, minLength: 1, maxLength: 1024}
+  responses:
+    SessionRequired:
+      description: No live session
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    CsrfRejected:
+      description: Missing or mismatched CSRF proof, or a cross-origin request
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    ValidationFailed:
+      description: The request decoded but failed validation
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    RateLimited:
+      description: Too many sign-in attempts
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    TooLarge:
+      description: The request body exceeds the configured limit
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    UnsupportedMediaType:
+      description: The request media type is not accepted
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Unavailable:
+      description: A dependency is unavailable
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    Person:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: {type: string}
+        name: {type: string}
+    Challenge:
+      type: object
+      additionalProperties: false
+      required: [csrfToken, expiresAt]
+      properties:
+        csrfToken: {type: string}
+        expiresAt: {type: string, format: date-time}
+    Session:
+      type: object
+      additionalProperties: false
+      required: [actor, organizationId, idleExpiresAt, absoluteExpiresAt, csrfToken]
+      properties:
+        actor: {$ref: '#/components/schemas/Person'}
+        organizationId: {type: string, format: uuid}
+        idleExpiresAt: {type: string, format: date-time}
+        absoluteExpiresAt: {type: string, format: date-time}
+        csrfToken: {type: string}
+    WorkspaceState:
+      type: object
+      additionalProperties: false
+      required: [version, state]
+      properties:
+        version: {type: integer, minimum: 0}
+        state:
+          oneOf:
+            - type: object
+            - type: 'null'
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, traceId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        code: {type: string}
+        traceId: {type: string, format: uuid}
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, code, message]
+            properties:
+              pointer: {type: string}
+              code: {type: string}
+              message: {type: string}

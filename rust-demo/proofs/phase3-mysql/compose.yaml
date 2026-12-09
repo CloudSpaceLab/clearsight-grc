@@ -1,0 +1,38 @@
+name: clearsight-phase3-mysql
+services:
+  mysql:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: clearsight_phase3_poc
+      MYSQL_USER: clearsight_probe
+      MYSQL_PASSWORD: synthetic-phase3-only
+      MYSQL_INITDB_SKIP_TZINFO: "yes"
+    volumes:
+      - mysql-proof:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -Nse 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  probe:
+    image: rust:1.100.1-bookworm
+    working_dir: /proof
+    command: >
+      sh -euc 'cargo build --all-targets &&
+      cargo run &&
+      cargo test -- --nocapture'
+    environment:
+      CLEAR_SIGHT_PHASE3_DATABASE_URL: mysql://clearsight_probe:synthetic-phase3-only@mysql:3306/clearsight_phase3_poc
+    volumes:
+      - .:/proof
+      - cargo-proof-registry:/usr/local/cargo/registry
+      - cargo-proof-target:/proof/target
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-proof:
+  cargo-proof-registry:
+  cargo-proof-target:

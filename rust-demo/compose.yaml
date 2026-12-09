@@ -1,0 +1,109 @@
+name: clearsight-rust-dev
+
+services:
+  mysql:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Run python3 scripts/init_dev_env.py}
+      MYSQL_USER: ${DB_USERNAME:?Run python3 scripts/init_dev_env.py}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run python3 scripts/init_dev_env.py}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run python3 scripts/init_dev_env.py}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -Nse "SELECT 1" >/dev/null'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    image: rust:1.100.1-bookworm
+    init: true
+    working_dir: /workspace/backend
+    # Replace the shell with the HTTP process so the init forwards SIGTERM to it.
+    command: ["sh", "-ec", "cargo build && exec /workspace/target/debug/clearsight-backend"]
+    stop_grace_period: 20s
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8080"
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:${APP_PORT:-8080}}
+      DB_DATABASE: ${DB_DATABASE:?Run python3 scripts/init_dev_env.py}
+      DB_USERNAME: ${DB_USERNAME:?Run python3 scripts/init_dev_env.py}
+      DATABASE_URL: "mysql://${DB_USERNAME}:${DB_PASSWORD_URLENCODED:?Run python3 scripts/init_dev_env.py}@mysql:3306/${DB_DATABASE}"
+      CARGO_TARGET_DIR: /workspace/target
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - ./frontend:/workspace/frontend:ro
+      - ./backend:/workspace/backend
+      - backend_target:/workspace/target
+      - cargo_registry:/usr/local/cargo/registry
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 180s
+
+  mysql-test:
+    image: mysql:8.4.13
+    profiles: ["test"]
+    environment:
+      MYSQL_DATABASE: clearsight_test
+      MYSQL_USER: clearsight_test_app
+      MYSQL_PASSWORD: ${TEST_DB_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${TEST_DB_ROOT_PASSWORD:-}
+      TZ: UTC
+    tmpfs:
+      - /var/lib/mysql
+    networks: [test-db]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -Nse "SELECT 1" >/dev/null'
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  backend-test:
+    image: rust:1.100.1-bookworm
+    profiles: ["test"]
+    working_dir: /workspace/backend
+    command: ["cargo", "test", "--test", "mysql_readiness", "--", "--ignored"]
+    environment:
+      APP_ENV: test
+      DB_DATABASE: clearsight_test
+      DB_USERNAME: clearsight_test_app
+      DATABASE_URL: "mysql://clearsight_test_app:${TEST_DB_PASSWORD_URLENCODED:-}@mysql-test:3306/clearsight_test"
+      CARGO_TARGET_DIR: /workspace/target
+    volumes:
+      - ./frontend:/workspace/frontend:ro
+      - ./backend:/workspace/backend
+      - backend_target:/workspace/target
+      - cargo_registry:/usr/local/cargo/registry
+    networks: [test-build, test-db]
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+
+networks:
+  test-build:
+  test-db:
+    internal: true
+
+volumes:
+  mysql_data:
+  backend_target:
+  cargo_registry:

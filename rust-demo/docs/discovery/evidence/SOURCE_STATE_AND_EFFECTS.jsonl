@@ -1,0 +1,917 @@
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["KEY"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.14-demo-20261121'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.13-demo-20261121'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.12-demo-20261121'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.11-demo-20261121'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.10-demo-20261120'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.9-demo-20261120'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.8-demo-20261120'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.7-demo-20261113'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.6-demo-20261113'"]}
+{"file":"app.js","line":8,"owner":"","operation":"localStorage.getItem","arguments":["'clearsight-v2.5-demo-20261113'"]}
+{"file":"app.js","line":45,"owner":"save","operation":"localStorage.setItem","arguments":["KEY","JSON.stringify(S)"]}
+{"file":"app.js","line":45,"owner":"save","operation":"toast","arguments":["'Browser storage is unavailable. Changes remain in this open tab only.'"]}
+{"file":"app.js","line":46,"owner":"audit","operation":"save","arguments":[]}
+{"file":"app.js","line":46,"state":"S.activity","owner":"audit","operator":"=","rhs":"CallExpression"}
+{"file":"app.js","line":68,"owner":"draft","operation":"save","arguments":[]}
+{"file":"app.js","line":68,"state":"S.draft","owner":"draft","operator":"=","rhs":"ObjectExpression"}
+{"file":"app.js","line":76,"owner":"render","operation":"save","arguments":[]}
+{"file":"app.js","line":76,"state":"S.lossPeriod","owner":"render","operator":"=","rhs":"Identifier"}
+{"file":"app.js","line":125,"owner":"openDialog","operation":"d.showModal","arguments":[]}
+{"file":"app.js","line":136,"state":"S.assessments[key]","owner":"ensureAssessment","operator":"=","rhs":"ObjectExpression"}
+{"file":"app.js","line":141,"owner":"start","operation":"save","arguments":[]}
+{"file":"app.js","line":141,"owner":"start","operation":"go","arguments":["'adopt'"]}
+{"file":"app.js","line":141,"owner":"startAdoption","operation":"openDialog","arguments":["'Replace saved adoption draft?'","'Your published programs will not be changed.'","`<p>A draft named <strong>${e(S.draft.name)}</strong> already exists. Replacing it discards that draft’s unsent configuration.</p>`","'Replace draft'","start","''"]}
+{"file":"app.js","line":141,"state":"S.draft","owner":"start","operator":"=","rhs":"Literal"}
+{"file":"app.js","line":142,"owner":"tailorRequirement","operation":"save","arguments":[]}
+{"file":"app.js","line":142,"owner":"tailorRequirement","operation":"openDialog","arguments":["r.code+' · '+r.title","'Tailoring is stored on this program, never on the source requirement.'","`<div class=\"source-block\"><span class=\"eyebrow\">Canonical requirement · v${r.version}</span><p class=\"mb0\">${e(r.source)}</p></div><div class=\"stack mt16\">${select('applicable','A","'Save tailoring'","f=>{const x=values(f);if(x.applicable==='no'){requireValue(x.reason.trim().length>=10,'Explain why the requirement is not applicable (at least 10 characters).');d.excluded[id]=x.re"]}
+{"file":"app.js","line":143,"owner":"questionRule","operation":"save","arguments":[]}
+{"file":"app.js","line":143,"owner":"questionRule","operation":"openDialog","arguments":["id+' · Data quality'","'Quality policies describe observations; they are not operational bank controls.'","`<div class=\"source-block\">${e(q.title)}</div><div class=\"stack mt16\">${input('freshDays','Maximum observation age (days)',z.freshDays,'number','required min=\"1\" max=\"3650\" step=\"1","'Save policy'","f=>{const x=values(f);d.rules[id]={freshDays:bounded(x.freshDays,1,3650,'Freshness'),evidence:x.evidence==='yes',connector:x.connector,frequency:x.frequency};delete d.fixtureResult"]}
+{"file":"app.js","line":144,"owner":"assignRequirement","operation":"save","arguments":[]}
+{"file":"app.js","line":144,"owner":"assignRequirement","operation":"openDialog","arguments":["'Respondents · '+findR(id).code","'Requirement-specific assignment overrides the program default.'","`<p class=\"small\">Program default: ${e(d.respondents.join(', '))}</p>${select('mode','Assignment',[['default','Inherit program respondents'],['override','Use selected units']],d.as","'Save assignment'","f=>{const x=values(f);if(x.mode==='default')delete d.assignments[id];else{const u=new FormData(f).getAll('units');requireValue(u.length,'Choose at least one respondent unit.');d.as"]}
+{"file":"app.js","line":145,"owner":"publishReview","operation":"openDialog","arguments":["'Resolve adoption settings'","'The program has not been created.'","errs.map(s=>notice(e(s),'warning')).join('')"]}
+{"file":"app.js","line":145,"owner":"publishReview","operation":"audit","arguments":["`Published ${p.name}; ${activeReqs(p).length} applicable requirements × ${p.targets.length} targets`","p.id","p.owner"]}
+{"file":"app.js","line":145,"owner":"publishReview","operation":"go","arguments":["'program?id='+p.id"]}
+{"file":"app.js","line":145,"owner":"publishReview","operation":"toast","arguments":["'Program published. All scoped obligations start as Not assessed.'"]}
+{"file":"app.js","line":145,"owner":"publishReview","operation":"openDialog","arguments":["'Publish compliance program'","'Creates a pinned baseline and unassessed obligations in this local workspace.'","`<h3>${e(d.name)}</h3><div class=\"stat-list mt16\"><div><span>Framework</span><strong>${e(fw(d.frameworkId).name)} · v${fw(d.frameworkId).version}</strong></div><div><span>Targets</","'Publish program'","()=>{requireValue(S.draft===d,'This draft has already been published.');const errors=draftErrors(d);requireValue(!errors.length,errors.join(' '));const p={...clone(d),id:uid('PRG')","''"]}
+{"file":"app.js","line":145,"state":"S.draft","owner":"publishReview","operator":"=","rhs":"Literal"}
+{"file":"app.js","line":146,"owner":"fixtureRun","operation":"save","arguments":[]}
+{"file":"app.js","line":146,"state":"S.fixtureRuns","owner":"fixtureRun","operator":"=","rhs":"CallExpression"}
+{"file":"app.js","line":148,"owner":"programRequirement","operation":"audit","arguments":["`${r.code}: ${x.decision} for ${targetName(t)}`","p.id","x.reviewer"]}
+{"file":"app.js","line":148,"owner":"programRequirement","operation":"toast","arguments":["'Requirement evaluation recorded; the scoped denominator is unchanged.'"]}
+{"file":"app.js","line":148,"owner":"programRequirement","operation":"openDialog","arguments":["r.code+' · '+r.title","'Scoped requirement evaluation'","body","canReview?'Record conclusion':''","canReview?f=>{const x=values(f);requireValue(x.reviewer!==a.submittedBy,'Independent review required: the respondent cannot approve their own submission.');requireValue(a.status==="]}
+{"file":"app.js","line":149,"owner":"submitAssessment","operation":"openDialog","arguments":["'Assessment is not ready'","'No requirement outcomes were changed.'","notice(e(err.message),'warning')"]}
+{"file":"app.js","line":149,"owner":"submitAssessment","operation":"audit","arguments":["'Assessment submitted for '+targetName(t)","p.id","a.submittedBy"]}
+{"file":"app.js","line":149,"owner":"submitAssessment","operation":"toast","arguments":["'Submitted. The reviewer can now inspect evidence and evaluate requirements.'"]}
+{"file":"app.js","line":149,"owner":"submitAssessment","operation":"openDialog","arguments":["'Submit assessment for review'","'Response submission is not an approval or compliance conclusion.'","`<p><strong>${e(p.name)}</strong><br>${e(targetName(t))}</p><p>${uniqueQ(activeReqs(p)).length} answered questions will become read-only in this demonstration run.</p>${select('res","'Submit assessment'","f=>{requireValue(a.status!=='Submitted','Already submitted.');validateAnswers(p,t,uniqueQ(activeReqs(p)).map(q=>q.id));a.status='Submitted';a.submittedBy=values(f).respondent;a.sub","''"]}
+{"file":"app.js","line":150,"owner":"fillAssessment","operation":"audit","arguments":["'Loaded synthetic draft responses and evidence metadata'","p.id","p.owner"]}
+{"file":"app.js","line":150,"owner":"fillAssessment","operation":"openDialog","arguments":["'Load synthetic example responses'","'Existing draft answers will be replaced; no evidence is accepted automatically.'","notice('This demo helper creates clearly named synthetic responses and evidence metadata. It does not upload files, verify facts or record compliance decisions.','warning')","'Load example responses'","()=>{for(const q of uniqueQ(activeReqs(p))){a.answers[q.id]=q.type==='choice'?(q.id==='Q05'?'Partially':'Yes'):q.type==='date'?'2026-11-10':q.type==='number'?'1':'Synthetic example","''"]}
+{"file":"app.js","line":151,"owner":"addEvidence","operation":"audit","arguments":["'Added evidence metadata: '+x.name","pg.id","x.owner"]}
+{"file":"app.js","line":151,"owner":"addEvidence","operation":"toast","arguments":["'Evidence metadata added. Review and freshness remain separate.'"]}
+{"file":"app.js","line":151,"owner":"addEvidence","operation":"openDialog","arguments":["'Link a document'","'No file content is uploaded or retained in this demonstration.'","`<div class=\"stack\">${select('scope','Program & assessment target',scopes,p.id+'::'+t)}${select('question','Question mapping',Q.map(q=>[q.id,q.id+' · '+q.title]),qid||'Q01')}${inpu","'Add metadata'","f=>{const x=values(f),[pid,target]=x.scope.split('::'),pg=S.programs.find(z=>z.id===pid),q=findQ(x.question);requireValue(pg&&pg.targets.includes(target),'Invalid target scope.');r"]}
+{"file":"app.js","line":152,"owner":"evidenceDetail","operation":"audit","arguments":["`Evidence ${x.id}: ${x.status}`","x.program||x.id","v.reviewer"]}
+{"file":"app.js","line":152,"owner":"evidenceDetail","operation":"toast","arguments":["'Evidence review recorded. Requirement conclusions were not changed.'"]}
+{"file":"app.js","line":152,"owner":"evidenceDetail","operation":"openDialog","arguments":["x.name","'Metadata preview · document bytes are not available in this demo.'","`<div class=\"stat-list\"><div><span>Evidence ID</span><strong>${x.id}</strong></div><div><span>Target</span><strong>${e(targetName(x.target))}</strong></div><div><span>Program / que","can?'Record document review':''","can?f=>{const v=values(f);requireValue(v.reviewer!==x.owner,'The contributor cannot accept their own evidence.');if(v.decision==='Accept')requireValue(evQuality(x)==='Current','Exp"]}
+{"file":"app.js","line":153,"owner":"newVendor","operation":"audit","arguments":["'Created service engagement '+t.service","t.id","t.owner"]}
+{"file":"app.js","line":153,"owner":"newVendor","operation":"go","arguments":["'vendor?id='+t.id"]}
+{"file":"app.js","line":153,"owner":"newVendor","operation":"openDialog","arguments":["'Add service engagement'","'A supplier can have multiple independently assessed service relationships.'","`<div class=\"stack\">${select('supplier','Supplier',[['new','Create new supplier'],...S.vendors.map(v=>[v.id,v.name])],'new')}${input('supplierName','New supplier name (new supplier","'Create engagement'","f=>{const x=values(f);validDate(x.renewal,'Contract review date',false);let v=S.vendors.find(z=>z.id===x.supplier);if(!v){requireValue(x.supplierName.trim().length>2,'Enter a new s"]}
+{"file":"app.js","line":154,"owner":"vendorPortal","operation":"openDialog","arguments":["'Vendor response portal'","'Restricted-view design preview · not a security boundary.'","`<h3>${e(targetName(id))}</h3>${notice('This panel shows only this engagement’s requests. In production, a separately authenticated, server-authorized portal must enforce that scop"]}
+{"file":"app.js","line":155,"owner":"activateEngagement","operation":"audit","arguments":["'Activated service engagement after assurance review'","id","t.owner"]}
+{"file":"app.js","line":155,"owner":"activateEngagement","operation":"openDialog","arguments":["'Review service activation'","'Illustrative onboarding policy, not a regulatory activation rule.'","`<h3>${e(t.service)}</h3><p>${e(targetName(id))}</p>${clear?notice('All requirements in linked assurance programs have current satisfied evaluations.','success'):notice('Activation","clear?'Activate engagement':''","clear?()=>{t.status='Active';audit('Activated service engagement after assurance review',id,t.owner);render();}:null"]}
+{"file":"app.js","line":156,"owner":"newRisk","operation":"audit","arguments":["'Recorded initial risk baseline '+r.title","r.id","r.owner"]}
+{"file":"app.js","line":156,"owner":"newRisk","operation":"openDialog","arguments":["'Record a risk'","'Record an initial baseline; future RCSA proposals need independent review.'","`<div class=\"stack\">${input('title','Risk title','','text','required maxlength=\"180\"')}${select('unit','Accountable unit',CS_SEED.units,'Technology')}${select('owner','Risk owner',","'Record risk'","f=>{const x=values(f),residual=[bounded(x.rl,1,5,'Likelihood'),bounded(x.ri,1,5,'Impact')],a=bounded(x.appetite,1,25,'Appetite');const r={id:uid('RSK'),title:x.title.trim(),unit:x."]}
+{"file":"app.js","line":157,"owner":"riskDetail","operation":"openDialog","arguments":["r.title","r.id+' · '+r.unit","`<div class=\"row between\"><span>Inherent ${scoreBadge(r.inherent)}</span><span>Residual ${scoreBadge(r.residual)}</span>${pill(r.status,'amber')}</div><div class=\"risk-chain mt16\">"]}
+{"file":"app.js","line":158,"owner":"newCycle","operation":"audit","arguments":["'Created RCSA cycle '+c.name","c.id","c.owner"]}
+{"file":"app.js","line":158,"owner":"newCycle","operation":"go","arguments":["'rcsa-review?id='+c.id"]}
+{"file":"app.js","line":158,"owner":"newCycle","operation":"openDialog","arguments":["'Create RCSA cycle'","'The cycle covers the current risks in the selected unit.'","`<div class=\"stack\">${input('name','Cycle name','','text','required maxlength=\"150\" placeholder=\"Technology · Q1 2027\"')}${select('unit','Business unit',CS_SEED.units,'Technology')","'Create cycle'","f=>{const x=values(f),rs=scopeItems('risks').filter(r=>r.unit===x.unit).map(r=>r.id);requireValue(rs.length,'This unit has no risks. Record a risk before creating a cycle.');requir"]}
+{"file":"app.js","line":159,"owner":"rcsaSubmit","operation":"audit","arguments":["`Submitted ${r.id} RCSA proposal; effective rating unchanged`","c.id","c.owner"]}
+{"file":"app.js","line":159,"owner":"rcsaSubmit","operation":"toast","arguments":["'Proposal submitted. The effective residual rating has not changed.'"]}
+{"file":"app.js","line":160,"owner":"rcsaDecision","operation":"audit","arguments":["`${r.id} RCSA ${v.status}: ${before}${v.status==='Approved'?' → '+r.residual.join(' × '):' remains effective'}. ${x.note.trim()}`","c.id","x.reviewer"]}
+{"file":"app.js","line":160,"owner":"rcsaDecision","operation":"toast","arguments":["v.status==='Approved'?'Approved rating is now effective in the risk register.':'Challenge recorded. The first line can revise and resubmit.'"]}
+{"file":"app.js","line":161,"owner":"newIndicator","operation":"audit","arguments":["'Added indicator without an observation: '+z.title","z.id"]}
+{"file":"app.js","line":161,"owner":"newIndicator","operation":"openDialog","arguments":["'Add risk or control indicator'","'Threshold direction and observation quality are independent.'","`<div class=\"stack\">${input('title','Indicator title','','text','required maxlength=\"160\"')}${select('risk','Linked risk',eligible.map(r=>[r.id,r.title]),eligible[0].id)}${select('","'Create indicator'","f=>{const x=values(f),threshold=Number(x.threshold),warning=Number(x.warning);requireValue(scopeItems('risks').some(r=>r.id===x.risk),'The selected risk is no longer available in t"]}
+{"file":"app.js","line":162,"owner":"observeIndicator","operation":"audit","arguments":["`Observed ${z.title}: ${n} ${z.unit} · ${indicatorState(z)}`","id"]}
+{"file":"app.js","line":162,"owner":"observeIndicator","operation":"openDialog","arguments":["z.title","'Recording an observation does not modify a requirement evaluation.'","`<div class=\"stack\">${input('value','Observed value ('+e(z.unit)+')',z.value??'','number','required step=\"any\"')}${input('observed','Observation date',S.asOf,'date',`required max=\"","'Record observation'","f=>{const x=values(f),n=Number(x.value);requireValue(Number.isFinite(n),'Enter a finite numeric observation.');validDate(x.observed,'Observation date');requireValue(!z.observed||x."]}
+{"file":"app.js","line":163,"owner":"newLoss","operation":"audit","arguments":["`Recorded ${z.type.toLowerCase()} ${z.id}; gross ${ngn(gross)}`","z.id","r.owner"]}
+{"file":"app.js","line":163,"owner":"newLoss","operation":"go","arguments":["'losses'"]}
+{"file":"app.js","line":163,"owner":"newLoss","operation":"toast","arguments":["'Event recorded. Net loss is calculated from its recovery ledger.'"]}
+{"file":"app.js","line":163,"owner":"newLoss","operation":"openDialog","arguments":["'Record loss or near miss'","'NGN amounts are stored as integer kobo; net loss is derived.'","`<div class=\"stack\">${input('title','Event title','','text','required maxlength=\"180\"')}${select('risk','Linked risk',scopeItems('risks').map(r=>[r.id,r.title]),riskid||scopeItems(","'Record event'","f=>{const x=values(f),r=S.risks.find(z=>z.id===x.risk),gross=minorUnits(x.gross);validDate(x.date,'Occurrence date');requireValue(x.type==='Near miss'?gross===0:gross>0,x.type==='N"]}
+{"file":"app.js","line":164,"owner":"lossDetail","operation":"openDialog","arguments":["l.title","l.id+' · '+l.unit","`<div class=\"stat-list\"><div><span>Occurred</span><strong>${date(l.date)}</strong></div><div><span>Classification</span>${pill(l.type,'blue')}</div><div><span>Gross loss</span><str"]}
+{"file":"app.js","line":165,"owner":"addRecovery","operation":"audit","arguments":["`Recorded ${ngn(amount)} recovery; net ${ngn(l.gross-recoveries(l))}`","id","l.owner"]}
+{"file":"app.js","line":165,"owner":"addRecovery","operation":"toast","arguments":["'Recovery recorded and net loss recalculated.'"]}
+{"file":"app.js","line":165,"owner":"addRecovery","operation":"openDialog","arguments":["'Record recovery'","'Outstanding amount: '+ngn(out)","`<div class=\"stack\">${input('amount','Amount received (NGN)','','text','required inputmode=\"decimal\"')}${input('date','Received date',S.asOf,'date',`required min=\"${l.date}\" max=\"$","'Add recovery'","f=>{const x=values(f),amount=minorUnits(x.amount);requireValue(amount>0,'Recovery amount must be positive.');requireValue(amount<=l.gross-recoveries(l),'Recovery cannot exceed the "]}
+{"file":"app.js","line":166,"owner":"controlDetail","operation":"openDialog","arguments":["c.title","c.id+' · '+c.unit","`<div class=\"row between\">${pill(c.effectiveness)}<span class=\"small\">Owner: ${e(c.owner)}</span></div><h3 class=\"mt16\">Requirement mappings</h3>${c.reqs.map(id=>`<div class=\"sourc"]}
+{"file":"app.js","line":167,"owner":"newControl","operation":"audit","arguments":["'Added bank control '+c.title","c.id","c.owner"]}
+{"file":"app.js","line":167,"owner":"newControl","operation":"openDialog","arguments":["'Add control implementation'","'One bank control may address several requirements.'","`<div class=\"stack\">${input('title','Control name','','text','required maxlength=\"160\"')}${select('unit','Business unit',CS_SEED.units,'Technology')}${select('owner','Control owner","'Add control'","f=>{const x=values(f),ids=new FormData(f).getAll('reqs');requireValue(ids.length,'Select at least one requirement mapping.');const c={id:uid('CTL'),title:x.title.trim(),unit:x.unit"]}
+{"file":"app.js","line":168,"owner":"newProcessing","operation":"audit","arguments":["'Created processing activity '+z.name","z.id","z.owner"]}
+{"file":"app.js","line":168,"owner":"newProcessing","operation":"openDialog","arguments":["'Add processing activity'","'Record internal policy decisions; these defaults are not legal advice.'","`<div class=\"stack\">${input('name','Activity name','','text','required maxlength=\"160\"')}${input('purpose','Processing purpose','','text','required maxlength=\"250\"')}${select('unit","'Record activity'","f=>{const x=values(f),z={...x,id:uid('ROPA'),dpia:'Not started'};S.processing.unshift(z);audit('Created processing activity '+z.name,z.id,z.owner);render();}"]}
+{"file":"app.js","line":169,"owner":"processingDetail","operation":"audit","arguments":["`Processing activity DPIA state: ${x.dpia}`","id","v.reviewer"]}
+{"file":"app.js","line":169,"owner":"processingDetail","operation":"openDialog","arguments":["x.name","id+' · processing activity'","`<div class=\"stat-list\">${[['Purpose',x.purpose],['Data',x.data],['Supplier',x.vendor],['Owner',x.owner],['Retention policy',x.retention]].map(([a,b])=>`<div><span>${a}</span><stro","'Record demo decision'","f=>{const v=values(f);requireValue(v.reviewer!==x.owner,'Assign an independent reviewer.');x.dpia=v.status;x.review={by:v.reviewer,note:v.note,date:S.asOf};audit(`Processing activi"]}
+{"file":"app.js","line":170,"owner":"newAction","operation":"audit","arguments":["'Created action '+z.title","z.ref","z.owner"]}
+{"file":"app.js","line":170,"owner":"newAction","operation":"openDialog","arguments":["'Create remediation action'","'A task tracks work; completing it does not prove a requirement is satisfied.'","`<div class=\"stack\">${input('title','Action title','','text','required maxlength=\"200\"')}${select('owner','Accountable owner',CS_SEED.people,'Chidi Okafor')}${input('due','Due date","'Create action'","f=>{const x=values(f);validDate(x.due,'Due date',false);requireValue(x.due>=S.asOf,'Due date cannot be before the snapshot.');const z={...x,id:uid('ACT'),kind:'Remediation',status:"]}
+{"file":"app.js","line":171,"owner":"taskDetail","operation":"go","arguments":["item.route"]}
+{"file":"app.js","line":171,"owner":"taskDetail","operation":"audit","arguments":["'Completed action '+t.title","t.ref","t.owner"]}
+{"file":"app.js","line":171,"owner":"taskDetail","operation":"openDialog","arguments":["t.title","t.kind+' · '+id","`<div class=\"stat-list\"><div><span>Owner</span><strong>${e(t.owner)}</strong></div><div><span>Due</span><strong>${date(t.due)}</strong></div><div><span>Status</span>${pill(t.status","can?'Mark action completed':''","can?f=>{t.status='Completed';t.note=values(f).note.trim();t.completed=S.asOf;audit('Completed action '+t.title,t.ref,t.owner);render();}:null"]}
+{"file":"app.js","line":172,"owner":"download","operation":"toast","arguments":["'Export generated from this local workspace.'"]}
+{"file":"app.js","line":179,"owner":"exportCSV","operation":"download","arguments":["name","'\\uFEFF'+[headers,...rows].map(x=>x.map(csvCell).join(',')).join('\\r\\n')","'text/csv;charset=utf-8'"]}
+{"file":"app.js","line":182,"owner":"searchDialog","operation":"openDialog","arguments":["'Find a workspace or record'","'Search only this demonstration workspace.'","`<label class=\"search\">${icon('search')}<input id=\"global-query\" placeholder=\"Program, service, risk or workspace…\" aria-label=\"Search demo workspace\" autofocus></label><div id=\"gl","''","null","''"]}
+{"file":"app.js","line":184,"owner":"inspectQuestion","operation":"openDialog","arguments":["q.id+' · '+q.title","'Reusable source question · program policies may override these defaults.'","`<div class=\"stat-list\"><div><span>Response type</span><strong>${q.type}</strong></div><div><span>Default freshness</span><strong>${q.freshDays} days</strong></div><div><span>Defau"]}
+{"file":"app.js","line":188,"owner":"theme","operation":"save","arguments":[]}
+{"file":"app.js","line":188,"state":"S.theme","owner":"theme","operator":"=","rhs":"ConditionalExpression"}
+{"file":"app.js","line":192,"owner":"save-draft","operation":"save","arguments":[]}
+{"file":"app.js","line":192,"owner":"save-draft","operation":"toast","arguments":["'Adoption draft saved in this browser.'"]}
+{"file":"app.js","line":193,"owner":"scope-type","operation":"save","arguments":[]}
+{"file":"app.js","line":194,"owner":"wizard-step","operation":"save","arguments":[]}
+{"file":"app.js","line":198,"owner":"test-draft","operation":"save","arguments":[]}
+{"file":"app.js","line":198,"owner":"test-draft","operation":"toast","arguments":["'Local verification fixtures recorded. No compliance conclusions changed.'"]}
+{"file":"app.js","line":201,"owner":"assessment-save","operation":"save","arguments":[]}
+{"file":"app.js","line":201,"owner":"assessment-save","operation":"toast","arguments":["'Draft responses saved locally.'"]}
+{"file":"app.js","line":204,"owner":"question-fixture","operation":"openDialog","arguments":["'Verification result'","'Simulated observation, not a requirement conclusion.'","`<p>${e(q.title)}</p>${pill(z.quality)}<div class=\"source-block mt16\">${e(z.observation)}</div>${notice('No external API call was made. Reviewer conclusions have not changed.','min"]}
+{"file":"app.js","line":219,"owner":"report-export","operation":"download","arguments":["'clearsight-demo-report.json'","JSON.stringify(reportData(),null,2)"]}
+{"file":"app.js","line":220,"owner":"export-state","operation":"download","arguments":["'clearsight-demo-workspace.json'","JSON.stringify({...S,demonstrationOnly:true,includesFileBytes:false},null,2)"]}
+{"file":"app.js","line":222,"owner":"run-fixtures","operation":"audit","arguments":["'Executed local verification fixtures; no external connections'","'Integrations'"]}
+{"file":"app.js","line":223,"owner":"reset","operation":"save","arguments":[]}
+{"file":"app.js","line":223,"owner":"reset","operation":"go","arguments":["'home'"]}
+{"file":"app.js","line":223,"owner":"reset","operation":"toast","arguments":["'Original demonstration data restored.'"]}
+{"file":"app.js","line":223,"owner":"reset","operation":"openDialog","arguments":["'Reset this demonstration?'","'Only this demo’s local storage key will be replaced.'","`<p>Programs, answers and records you created here will be removed. The original synthetic examples will be restored.</p><p>Export the local workspace first to retain a record of y","'Reset demo'","()=>{S=clone(CS_SEED);wizardStep=1;selectedFramework='FW-BANK';save();go('home');toast('Original demonstration data restored.');}","''"]}
+{"file":"app.js","line":229,"owner":"","operation":"toast","arguments":["'This action is not available in the local demo.'"]}
+{"file":"app.js","line":230,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"app.js","line":232,"owner":"","operation":"save","arguments":[]}
+{"file":"app.js","line":232,"owner":"","operation":"save","arguments":[]}
+{"file":"app.js","line":235,"owner":"","operation":"save","arguments":[]}
+{"file":"app.js","line":235,"owner":"","operation":"go","arguments":["'losses?period='+el.value"]}
+{"file":"app.js","line":235,"state":"S.lossPeriod","owner":"","operator":"=","rhs":"CallExpression"}
+{"file":"app.js","line":236,"owner":"","operation":"go","arguments":["`program?id=${prog().id}&target=${encodeURIComponent(el.value)}&tab=${current.params.get('tab')||'overview'}`"]}
+{"file":"app.js","line":237,"owner":"","operation":"save","arguments":[]}
+{"file":"app.js","line":238,"owner":"","operation":"save","arguments":[]}
+{"file":"app.js","line":239,"owner":"","operation":"save","arguments":[]}
+{"file":"app.js","line":240,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"assessment-reporting.js","line":64,"owner":"","operation":"go","arguments":["'assessment-insights?'+new URLSearchParams(c).toString()"]}
+{"file":"assessment-reporting.js","line":64,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"assessment-tracking.js","line":16,"state":"S.assessmentTracking","owner":"atStore","operator":"??=","rhs":"ObjectExpression"}
+{"file":"assessment-tracking.js","line":47,"state":"S.assessments[a.assessmentKey]","owner":"atResponse","operator":"=","rhs":"ObjectExpression"}
+{"file":"assessment-tracking.js","line":68,"owner":"atInit","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":96,"owner":"atAssign","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":117,"owner":"atSubmit","operation":"audit","arguments":["'Submitted named assessment response '+s.id","p.id","actor.name"]}
+{"file":"assessment-tracking.js","line":117,"owner":"atSubmit","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":123,"state":"S.assessments[a.assessmentKey]","owner":"atCreateDraft","operator":"=","rhs":"ObjectExpression"}
+{"file":"assessment-tracking.js","line":126,"owner":"atStartRevision","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":132,"owner":"atReview","operation":"audit","arguments":["'Assessment response '+status.toLowerCase()+': '+s.id","p.id","actor.name"]}
+{"file":"assessment-tracking.js","line":132,"owner":"atReview","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":134,"owner":"atReassignReview","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":155,"owner":"atRequirementDecide","operation":"audit","arguments":["findR(rid).code+': '+options.decision+' from accepted response '+s.id","p.id","actor.name"]}
+{"file":"assessment-tracking.js","line":155,"owner":"atRequirementDecide","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":179,"owner":"atHistoryView","operation":"history.map","arguments":["h=>`<li><span class=\"at-timeline-dot\"></span><div><strong>${e(h.kind)} · ${e(h.assignment.respondent.name||'Person not assigned')}</strong><small>${e(h.actorName||'Not recorded')} "]}
+{"file":"assessment-tracking.js","line":179,"owner":"atHistoryView","operation":"history.map(h=>`<li><span class=\"at-timeline-dot\"></span><div><strong>${e(h.kind)} · ${e(h.assignment.respondent.name||'Person not assigned')}</strong><small>${e(h.actorName||'Not recorded')} · ${e(atWhen(h.at))}</small><p>${e(h.note||'')}</p>${h.submissionId?link('Inspect this response',atReviewRoute(h.submissionId),'quiet small'):''}</div></li>`).join","arguments":["''"]}
+{"file":"assessment-tracking.js","line":202,"owner":"atOpenAssign","operation":"go","arguments":["atResponseRoute(result.id)"]}
+{"file":"assessment-tracking.js","line":202,"owner":"atOpenAssign","operation":"toast","arguments":["'Named response and independent review assigned.'"]}
+{"file":"assessment-tracking.js","line":202,"owner":"atOpenAssign","operation":"openDialog","arguments":["existing?'Manage named response assignment':'Assign a named respondent'","kind==='form'?formVersion.definition.name+' · '+formVersion.id:'One independent response set per named person and organizational target.'","`<div class=\"stack\">${select('scope','Program and organizational target',choices.map(x=>[x.value,x.label]),existing?existing.programId+'::'+existing.target:initial.value,'required'","'Save assignment'","form=>{flCheckContext(context);const data=values(form),chosen=choices.find(x=>x.value===data.scope);requireValue(chosen,'Choose the original program target.');requireValue(String(d"]}
+{"file":"assessment-tracking.js","line":205,"owner":"atOpenSubmit","operation":"go","arguments":["atReviewRoute(submitted.id)"]}
+{"file":"assessment-tracking.js","line":205,"owner":"atOpenSubmit","operation":"toast","arguments":["'Response submitted to '+atName(a.reviewerId)+'.'"]}
+{"file":"assessment-tracking.js","line":205,"owner":"atOpenSubmit","operation":"openDialog","arguments":["'Submit this named response'","'The actual acting user, assigned person, answers, documents and source version will be pinned.'","`<dl class=\"at-facts\"><div><dt>Supplied by</dt><dd>${e(a.respondent.name)}</dd></div><div><dt>Actually submitting</dt><dd>${e(recActor().name)}</dd></div><div><dt>Organizational ta","'Submit for independent review'","form=>{flCheckContext(context);requireValue(atHash(atResponse(a))===before,'The draft changed while submission was being confirmed. Review it again.');const submitted=atSubmit(a.id"]}
+{"file":"assessment-tracking.js","line":207,"owner":"atOpenRevision","operation":"go","arguments":["atResponseRoute(a.id)"]}
+{"file":"assessment-tracking.js","line":207,"owner":"atOpenRevision","operation":"go","arguments":["atReviewRoute(s.id)"]}
+{"file":"assessment-tracking.js","line":207,"owner":"atOpenRevision","operation":"go","arguments":["atResponseRoute(a.id)"]}
+{"file":"assessment-tracking.js","line":207,"owner":"atOpenRevision","operation":"toast","arguments":["'A new response draft is ready for the named respondent.'"]}
+{"file":"assessment-tracking.js","line":207,"owner":"atOpenRevision","operation":"openDialog","arguments":["'Start the next response cycle'","'The earlier submitted answers, named people, review comments and program conclusions remain in history.'","area('reason','Reason for this response update','','required minlength=\"15\" maxlength=\"1800\"')","'Create response draft'","form=>{flCheckContext(context);atStartRevision(a.id,{reason:values(form).reason});go(atResponseRoute(a.id));toast('A new response draft is ready for the named respondent.');}"]}
+{"file":"assessment-tracking.js","line":208,"owner":"atOpenReassign","operation":"toast","arguments":["'The named review responsibility has been updated.'"]}
+{"file":"assessment-tracking.js","line":208,"owner":"atOpenReassign","operation":"openDialog","arguments":["'Change the assigned reviewer'","'The original review assignment remains in the submitted snapshot and history.'","`<div class=\"stack\">${select('reviewerId','Eligible reviewer',people.map(p=>[p.id,p.name+' · '+p.kind]),s.assignedReviewerId||s.reviewerId,'required')}${area('reason','Reason for r","'Reroute pending review'","form=>{flCheckContext(context);const data=values(form);atReassignReview(id,data.reviewerId,data.reason);render();toast('The named review responsibility has been updated.');}"]}
+{"file":"assessment-tracking.js","line":233,"owner":"faSubmit","operation":"save","arguments":[]}
+{"file":"assessment-tracking.js","line":233,"owner":"faSubmit","operation":"toast","arguments":["'Designer preview saved. Assign the published form to a named respondent for formal review.'"]}
+{"file":"assessment-tracking.js","line":237,"owner":"programRequirement","operation":"go","arguments":["`requirement-review?id=${p.id}&target=${encodeURIComponent(target)}&requirement=${encodeURIComponent(rid)}`"]}
+{"file":"assessment-tracking.js","line":270,"owner":"atExportHistory","operation":"download","arguments":["'assessment-response-history.csv'","csv","'text/csv'"]}
+{"file":"assessment-tracking.js","line":270,"owner":"atExportHistory","operation":"toast","arguments":["'Exported the visible named response history.'"]}
+{"file":"assessment-tracking.js","line":277,"owner":"at-export-submission","operation":"download","arguments":["s.id+'-submitted-response.json'","JSON.stringify({localDemonstration:true,exportedAt:atNow(),submission:clone(s)},null,2)","'application/json'"]}
+{"file":"assessment-tracking.js","line":282,"owner":"","operation":"go","arguments":["'assessment-history?'+params.toString()"]}
+{"file":"assessment-tracking.js","line":283,"owner":"","operation":"toast","arguments":["'The named response review was recorded.'"]}
+{"file":"assessment-tracking.js","line":283,"owner":"","operation":"toast","arguments":["'The scoped requirement conclusion was recorded.'"]}
+{"file":"assessment-tracking.js","line":283,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"assessment-tracking.js","line":284,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"assurance-interactions.js","line":107,"owner":"atOpenSubmit","operation":"toast","arguments":["issues.length+' item'+(issues.length===1?'':'s')+' to complete. Select an item in the response checklist.'"]}
+{"file":"assurance-interactions.js","line":152,"owner":"finish","operation":"go","arguments":["'program?id='+created.id+'&target='+encodeURIComponent(created.targets[0])+'&tab=assessments'"]}
+{"file":"assurance-interactions.js","line":152,"owner":"finish","operation":"toast","arguments":["'Program published. Assign the people who will respond.'"]}
+{"file":"assurance-interactions.js","line":154,"owner":"actions['ax211-adoption-fix']","operation":"save","arguments":[]}
+{"file":"assurance-interactions.js","line":195,"owner":"actions['ax211-vendor-work']","operation":"go","arguments":["voRoute(d.id)+'&attention=remaining'"]}
+{"file":"board-reports.js","line":118,"state":"S.insightView","owner":"reportsView","operator":"=","rhs":"Identifier"}
+{"file":"board-reports.js","line":181,"owner":"brShowDraftIssues","operation":"toast","arguments":["issues[0]"]}
+{"file":"board-reports.js","line":186,"owner":"br-add-decision","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":187,"owner":"br-remove-decision","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":188,"owner":"br-use-suggestion","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":190,"owner":"br-followup","operation":"audit","arguments":["'Assigned report exception follow-up '+t.title","v.sourceId","recActor().name"]}
+{"file":"board-reports.js","line":190,"owner":"br-followup","operation":"toast","arguments":["'Follow-up assigned and linked to the source record.'"]}
+{"file":"board-reports.js","line":190,"owner":"br-followup","operation":"openDialog","arguments":["'Assign exception follow-up'","'Confirm who is accountable and when management will receive an update.'","`<div class=\"stack\">${input('title','Action title','Review '+v.title,'text','required maxlength=\"200\"')}${select('owner','Accountable owner',CS_SEED.people,CS_SEED.people.includes(","'Create follow-up'","form=>{const data=values(form),r=recRead(v.sourceType,v.sourceId);requireValue(r&&recInScope(v.sourceType,r,originalScope),'The source is no longer available in the original scope."]}
+{"file":"board-reports.js","line":192,"owner":"","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":192,"owner":"","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":193,"owner":"","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":193,"owner":"","operation":"save","arguments":[]}
+{"file":"board-reports.js","line":193,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":78,"state":"S.branchKri.returns[id]","owner":"ixInit","operator":"=","rhs":"Identifier"}
+{"file":"branch-kri.js","line":84,"owner":"ixInit","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":84,"state":"S.branchKri.referenceVersion","owner":"ixInit","operator":"=","rhs":"Literal"}
+{"file":"branch-kri.js","line":84,"state":"S.branchKri.referencePolicy","owner":"ixInit","operator":"=","rhs":"CallExpression"}
+{"file":"branch-kri.js","line":84,"state":"S.insightCycle","owner":"ixInit","operator":"=","rhs":"MemberExpression"}
+{"file":"branch-kri.js","line":198,"owner":"ixSubmitReturn","operation":"openDialog","arguments":["'Submit this branch return?'","`${orgName(r.unit)} · ${ixMonthName(ixCycle(r.cycle).period)}`","`<p>${k28Counts(ixCycle(r.cycle),r.values).exceptions.length} exception observations will be sent for independent review. The submitted revision will be locked.</p><label class=\"ch","'Submit for review'","form=>{\n  requireValue(values(form).attest,'Confirm that you reviewed the return.');requireValue(['Draft','Changes requested'].includes(r.status),'This return has already changed.'"]}
+{"file":"branch-kri.js","line":202,"owner":"ixSubmitReturn","operation":"audit","arguments":["'Branch KRI submitted'","r.id","r.owner"]}
+{"file":"branch-kri.js","line":203,"owner":"ixSubmitReturn","operation":"go","arguments":["ixReturnRoute(r.id)+'&section=review'"]}
+{"file":"branch-kri.js","line":241,"owner":"","operation":"audit","arguments":["'Branch KRI '+r.status","r.id","v.reviewer"]}
+{"file":"branch-kri.js","line":242,"owner":"","operation":"toast","arguments":["'Independent review recorded.'"]}
+{"file":"branch-kri.js","line":275,"owner":"actions['ix-start-return']","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":279,"owner":"k28-review","operation":"go","arguments":["ixReturnRoute(ixCurrentReturn().id)+'&section=review'"]}
+{"file":"branch-kri.js","line":280,"owner":"k28-answer","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":281,"owner":"k28-correction","operation":"audit","arguments":["'Started KRI correction'","r.id","recActor().name"]}
+{"file":"branch-kri.js","line":281,"owner":"k28-correction","operation":"openDialog","arguments":["'Start a correction?'","'The accepted revision remains in reports until the correction is reviewed.'","area('reason','Reason for correction','','required minlength=\"10\"')","'Start correction'","form=>{const reason=values(form).reason.trim();requireValue(reason.length>=10,'Explain why the return requires correction.');r.values=clone(r.accepted.values);r.status='Draft';r.hi"]}
+{"file":"branch-kri.js","line":282,"owner":"k28-link-evidence","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":282,"owner":"k28-link-evidence","operation":"openDialog","arguments":["'Link document evidence'","'The exact version is retained in this observation.'","select('document','Document', [['','Choose a document'],...docs.map(d=>[d.id,d.title])],'','required')","'Link version'","form=>{const d=docs.find(d=>d.id===values(form).document);requireValue(k28DocumentAllowed(d,r.unit),'Choose an accessible document.');const ver=docHead(d);requireValue(ver,'Documen"]}
+{"file":"branch-kri.js","line":283,"owner":"k28-policy","operation":"audit","arguments":["'Updated future branch KRI definition'","m.id","recActor().name"]}
+{"file":"branch-kri.js","line":283,"owner":"k28-policy","operation":"openDialog","arguments":["m.name","'Changes apply to future cycles only.'","`<p>${e(m.sourceQuestion)}</p><p class=\"small\">Source column ${e(m.sourceColumn)} · ${e(m.policyBasis)}</p>${m.context?notice('This is contextual information. No numeric appetite i","'Save future-cycle rule'","form=>{const v=values(form);requireValue(v.policyBasis.trim().length>=10,'Explain the policy basis.');if(!m.context){if(m.type==='boolean')m.adverse=v.adverse==='true';else{const n"]}
+{"file":"branch-kri.js","line":284,"owner":"ix-new-cycle","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":284,"owner":"ix-new-cycle","operation":"go","arguments":["'kri-cycle'"]}
+{"file":"branch-kri.js","line":284,"state":"S.branchKri.draftCycle","owner":"ix-new-cycle","operator":"=","rhs":"ObjectExpression"}
+{"file":"branch-kri.js","line":285,"owner":"k28-cycle-step","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":286,"owner":"k28-discard-cycle","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":286,"owner":"k28-discard-cycle","operation":"go","arguments":["'kri-returns'"]}
+{"file":"branch-kri.js","line":286,"owner":"k28-discard-cycle","operation":"openDialog","arguments":["'Discard this cycle draft?'","'Existing reporting cycles are unaffected.'","'<p>The uncreated cycle will be removed.</p>'","'Discard draft'","()=>{S.branchKri.draftCycle=null;save();go('kri-returns');}"]}
+{"file":"branch-kri.js","line":286,"state":"S.branchKri.draftCycle","owner":"k28-discard-cycle","operator":"=","rhs":"Literal"}
+{"file":"branch-kri.js","line":287,"owner":"k28-create-cycle","operation":"audit","arguments":["'Created branch KRI reporting cycle'","id","recActor().name"]}
+{"file":"branch-kri.js","line":287,"owner":"k28-create-cycle","operation":"go","arguments":["'kri-returns'"]}
+{"file":"branch-kri.js","line":287,"state":"S.branchKri.draftCycle","owner":"k28-create-cycle","operator":"=","rhs":"Literal"}
+{"file":"branch-kri.js","line":287,"state":"S.insightCycle","owner":"k28-create-cycle","operator":"=","rhs":"Identifier"}
+{"file":"branch-kri.js","line":292,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":292,"state":"S.branchKri.draftCycle[el.dataset.k28Cycle]","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"branch-kri.js","line":293,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":295,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":296,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":304,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":309,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":310,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":311,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":313,"owner":"","operation":"save","arguments":[]}
+{"file":"branch-kri.js","line":321,"owner":"k28IndicatorView","operation":"history.map","arguments":["v=>v.value"]}
+{"file":"branch-kri.js","line":322,"owner":"k28IndicatorView","operation":"history.map","arguments":["v=>`<div><strong>${num(v.value)}</strong><i style=\"height:${Math.max(2,v.value/max*110)}px\"></i><small>${date(v.date||v.observed)}</small></div>`"]}
+{"file":"branch-kri.js","line":322,"owner":"k28IndicatorView","operation":"history.map(v=>`<div><strong>${num(v.value)}</strong><i style=\"height:${Math.max(2,v.value/max*110)}px\"></i><small>${date(v.date||v.observed)}</small></div>`).join","arguments":["''"]}
+{"file":"branch-kri.js","line":322,"owner":"k28IndicatorView","operation":"history.map","arguments":["v=>({cells:[date(v.date||v.observed),num(v.value)+' '+e(x.unit),e(v.sourceRef||v.note||'Not recorded')]})"]}
+{"file":"document-management.js","line":222,"owner":"dm212Metadata","operation":"save","arguments":[]}
+{"file":"document-management.js","line":224,"owner":"dm212Edit","operation":"toast","arguments":["'Document owner, details and review dates saved.'"]}
+{"file":"document-management.js","line":224,"owner":"dm212Edit","operation":"openDialog","arguments":["'Edit document details'","d.title","`<div class=\"field-grid\">${input('title','Document title',d.title,'text','required minlength=\"3\" maxlength=\"180\"')}${select('ownerId','Accountable owner',docUserOptions(),d.ownerId","'Save details'","form=>{dm212Metadata(id,values(form),{expected,actorId});render();toast('Document owner, details and review dates saved.');}"]}
+{"file":"document-management.js","line":239,"owner":"docStartUpload","operation":"openDialog","arguments":["'Choose the upload location'","'The files will belong to this location.'","select('scope','Accountable location',choices.map(id=>[id,id?orgName(id):'Bank-wide']),choices[0],'required')","'Choose files'","form=>{const chosen=values(form).scope;requireValue(choices.includes(chosen)&&gvDecision(recActor().id,'documents.edit',chosen).allowed,'The selected upload location is no longer p"]}
+{"file":"document-management.js","line":246,"owner":"dm212Archive","operation":"save","arguments":[]}
+{"file":"document-management.js","line":258,"owner":"docSaveReport","operation":"go","arguments":["'document?id='+existing.documentId+'&version='+existing.id"]}
+{"file":"document-management.js","line":260,"owner":"docSaveReport","operation":"DocumentBytes.put","arguments":["vid","blob"]}
+{"file":"document-management.js","line":260,"owner":"docSaveReport","operation":"save","arguments":[]}
+{"file":"document-management.js","line":260,"owner":"docSaveReport","operation":"go","arguments":["'document?id='+did"]}
+{"file":"document-management.js","line":261,"owner":"docSaveReport","operation":"DocumentBytes.remove","arguments":["vid"]}
+{"file":"document-management.js","line":263,"owner":"docArchiveDialog","operation":"openDialog","arguments":["restore?'Restore documents':'Archive documents'","'Retained links, versions and decision history remain available.'","`<p>${docs.length} document${docs.length===1?'':'s'} selected.</p>${area('reason','Reason','','required minlength=\"10\" maxlength=\"2000\"')}`","restore?'Restore':'Archive'","form=>{dm212Archive(ids,restore,{expected,actorId,reason:values(form).reason});DOC_SELECTED.clear();render();}"]}
+{"file":"document-management.js","line":264,"owner":"docMoveDialog","operation":"save","arguments":[]}
+{"file":"document-management.js","line":264,"owner":"docMoveDialog","operation":"openDialog","arguments":["'Move documents'","'File locations, versions and links stay fixed.'","select('folder','Destination folder',S.governance.folders.map(f=>[f.id,f.name]),docs[0].folderId)","'Move'","form=>{requireValue(recActor().id===actorId,'The acting user changed. Reopen the move action.');const folder=values(form).folder;requireValue(S.governance.folders.some(f=>f.id===fo"]}
+{"file":"document-management.js","line":276,"owner":"dm212ImportExternalFiles","operation":"DocumentBytes.put","arguments":["item.vid","new Blob([item.bytes],{type:item.format.mime})"]}
+{"file":"document-management.js","line":279,"owner":"dm212ImportExternalFiles","operation":"save","arguments":[]}
+{"file":"document-management.js","line":280,"owner":"dm212ImportExternalFiles","operation":"DocumentBytes.remove","arguments":["item.vid"]}
+{"file":"document-management.js","line":285,"owner":"dm212RollbackExternalFiles","operation":"save","arguments":[]}
+{"file":"document-management.js","line":285,"owner":"dm212RollbackExternalFiles","operation":"DocumentBytes.remove","arguments":["id"]}
+{"file":"document-management.js","line":285,"state":"S.governance.versions","owner":"dm212RollbackExternalFiles","operator":"=","rhs":"CallExpression"}
+{"file":"document-management.js","line":285,"state":"S.governance.documents","owner":"dm212RollbackExternalFiles","operator":"=","rhs":"CallExpression"}
+{"file":"document-management.js","line":288,"owner":"dm212-clear-filters","operation":"go","arguments":["ui211Route(dm212Here(),{docOwner:null,docClass:null,docLife:null,docLinked:null,docSearch:null,docFolder:null,docType:null,docStatus:null,docArchived:null,docSort:null})"]}
+{"file":"document-management.js","line":298,"owner":"","operation":"go","arguments":["ui211Route(dm212Here(),{[el.dataset.dm212Filter]:el.value})"]}
+{"file":"document-management.js","line":299,"owner":"","operation":"go","arguments":["ui211Route(dm212Here(),{version:el.value,review:null,compare:null})"]}
+{"file":"document-management.js","line":300,"owner":"","operation":"go","arguments":["ui211Route(dm212Here(),{compare:el.value})"]}
+{"file":"document-management.js","line":301,"owner":"","operation":"toast","arguments":["error.message"]}
+{"file":"document-store.js","line":7,"owner":"open","operation":"indexedDB.open","arguments":["'clearsight-v26-files'","1"]}
+{"file":"documents-unified.js","line":28,"owner":"d210Init","operation":"save","arguments":[]}
+{"file":"documents-unified.js","line":28,"state":"S.documentWorkspace","owner":"d210Init","operator":"=","rhs":"ObjectExpression"}
+{"file":"documents-unified.js","line":50,"owner":"d210DocumentReviews","operation":"history.map","arguments":["h=>({cells:[e(h.event),e(h.actorName||d210Name(h.actorId)),h.at?recTimestamp(h.at):'Not recorded',e(h.note||'')]})"]}
+{"file":"documents-unified.js","line":57,"owner":"docEvidenceAdd","operation":"save","arguments":[]}
+{"file":"documents-unified.js","line":66,"owner":"d210Review","operation":"audit","arguments":["'Document review '+x.status.toLowerCase()+': '+d.title","x.id","d210Actor().name"]}
+{"file":"documents-unified.js","line":66,"owner":"d210Review","operation":"save","arguments":[]}
+{"file":"documents-unified.js","line":74,"owner":"evidenceDetail","operation":"go","arguments":["d210ReviewRoute(id)"]}
+{"file":"documents-unified.js","line":78,"owner":"","operation":"save","arguments":[]}
+{"file":"documents-unified.js","line":78,"state":"S.governance.actorId","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"documents-unified.js","line":79,"owner":"","operation":"toast","arguments":["'Document review recorded.'"]}
+{"file":"documents-unified.js","line":79,"owner":"","operation":"toast","arguments":["error.message"]}
+{"file":"documents.js","line":68,"owner":"docEvidenceAdd","operation":"audit","arguments":["'Document submitted: '+v.fileName","ev.id","recActor().name"]}
+{"file":"documents.js","line":84,"owner":"docStartUpload","operation":"go","arguments":["'document-upload'"]}
+{"file":"documents.js","line":84,"owner":"docStartUpload","operation":"toast","arguments":["'Finish or discard the existing upload before starting another.'"]}
+{"file":"documents.js","line":88,"owner":"docStartUpload","operation":"go","arguments":["'document-upload'"]}
+{"file":"documents.js","line":127,"owner":"docCommitUpload","operation":"DocumentBytes.put","arguments":["vid","new Blob([row.bytes],{type:row.format.mime})"]}
+{"file":"documents.js","line":146,"owner":"docCommitUpload","operation":"save","arguments":[]}
+{"file":"documents.js","line":146,"owner":"docCommitUpload","operation":"go","arguments":["next"]}
+{"file":"documents.js","line":146,"owner":"docCommitUpload","operation":"toast","arguments":["created.length+' '+(created.length===1?'file added.':'files added.')+(created.some(x=>x.storage==='session')?' Files are held in this tab only.':'')"]}
+{"file":"documents.js","line":147,"owner":"docCommitUpload","operation":"DocumentBytes.remove","arguments":["x.vid"]}
+{"file":"documents.js","line":161,"owner":"docAttachDialog","operation":"openDialog","arguments":["'Attach a document'","recName(subject.type,recRead(subject.type,subject.id))","`<div class=\"stack\">${select('version','Document version',[['','Select a document'],...docs.map(d=>[d.currentVersionId,d.title+' · '+docVersionLabel(docHead(d))+' · '+docScopeLabel","'Attach'","form=>{\n    const x=values(form);requireValue(x.version,'Select a document.');\n    if(field)requireValue(faInit().responses[field.responseKey]?.status!=='Submitted','The response h"]}
+{"file":"documents.js","line":164,"owner":"docAttachDialog","operation":"save","arguments":[]}
+{"file":"documents.js","line":164,"owner":"docAttachDialog","operation":"toast","arguments":["'Document linked.'"]}
+{"file":"documents.js","line":187,"owner":"docLoadPreviews","operation":"DocumentBytes.get","arguments":["v.id"]}
+{"file":"documents.js","line":203,"owner":"docVerifiedBytes","operation":"DocumentBytes.get","arguments":["v.id"]}
+{"file":"documents.js","line":227,"owner":"approvalStart","operation":"go","arguments":["'approval-request'"]}
+{"file":"documents.js","line":251,"owner":"approvalSend","operation":"go","arguments":["'approval?id='+id"]}
+{"file":"documents.js","line":251,"owner":"approvalSend","operation":"toast","arguments":["'Approval requested. No email was sent.'"]}
+{"file":"documents.js","line":289,"owner":"approvalDecide","operation":"toast","arguments":["v.decision==='Sign off'?'Internal sign-off recorded.':'Decision recorded.'"]}
+{"file":"documents.js","line":310,"owner":"docSetFormEvidence","operation":"save","arguments":[]}
+{"file":"documents.js","line":327,"owner":"faExample","operation":"save","arguments":[]}
+{"file":"documents.js","line":329,"owner":"modalSave","operation":"save","arguments":[]}
+{"file":"documents.js","line":333,"owner":"renderDialog","operation":"toast","arguments":["'Evidence submitted for review.'"]}
+{"file":"documents.js","line":333,"owner":"renderDialog","operation":"openDialog","arguments":["'Link document to assessment'","'Choose a file and confirm what it supports.'","`<div class=\"stack\">${select('scope','Program & target',choices,pid+'::'+t,'data-doc-evidence-scope')}${select('question','Assessment question',questions.map(x=>[x.id,x.id+' · '+x.","'Link document'","form=>{const x=values(form),[programId,tar]=x.scope.split('::');requireValue(x.version,'Choose a document or upload a file.');docEvidenceAdd(x.version,{programId,target:tar,questio"]}
+{"file":"documents.js","line":377,"owner":"docSaveReport","operation":"go","arguments":["'document?id='+existing.documentId"]}
+{"file":"documents.js","line":378,"owner":"docSaveReport","operation":"DocumentBytes.put","arguments":["vid","blob"]}
+{"file":"documents.js","line":381,"owner":"docSaveReport","operation":"go","arguments":["'document?id='+did"]}
+{"file":"documents.js","line":392,"owner":"docSeed","operation":"save","arguments":[]}
+{"file":"documents.js","line":392,"state":"S.governance.samplesCreated","owner":"docSeed","operator":"=","rhs":"Literal"}
+{"file":"documents.js","line":396,"owner":"docMoveDialog","operation":"toast","arguments":["'Folder updated.'"]}
+{"file":"documents.js","line":396,"owner":"docMoveDialog","operation":"openDialog","arguments":["'Move '+ds.length+' '+(ds.length===1?'document':'documents')","'File versions, scope and linked records remain unchanged.'","select('folder','Destination folder',S.governance.folders.map(f=>[f.id,f.name]),ds[0]?.folderId)","'Move'","form=>{const folder=values(form).folder;requireValue(S.governance.folders.some(f=>f.id===folder),'Choose an existing folder.');for(const d of ds){d.folderId=folder;recEvent('move',"]}
+{"file":"documents.js","line":401,"owner":"docArchiveDialog","operation":"openDialog","arguments":["restore?'Restore documents?':'Archive documents?'","restore?'Documents will reappear in the active library.':'Existing version links and decision records are retained.'","`<p>${docs.length} ${docs.length===1?'document':'documents'} selected. No file bytes are deleted.</p>`","restore?'Restore':'Archive'","()=>{for(const d of docs){d.archived=!restore;recEvent('archive',{type:'document',id:d.id},restore?'Restored document':'Archived document');}DOC_SELECTED.clear();render();}"]}
+{"file":"documents.js","line":410,"owner":"doc-upload-cancel","operation":"go","arguments":["route"]}
+{"file":"documents.js","line":410,"owner":"doc-upload-cancel","operation":"openDialog","arguments":["'Discard selected files?'","'Nothing will be uploaded.'","`<p>Remove the ${DOC_UPLOAD.rows.length} selected files from this upload?</p>`","'Discard'","()=>{DOC_UPLOAD=null;go(route);}"]}
+{"file":"documents.js","line":410,"owner":"doc-upload-cancel","operation":"go","arguments":["route"]}
+{"file":"documents.js","line":418,"owner":"doc-new-folder","operation":"save","arguments":[]}
+{"file":"documents.js","line":418,"owner":"doc-new-folder","operation":"openDialog","arguments":["'New folder'","'Folders organize documents; they do not change scope or access.'","input('name','Folder name','','text','required maxlength=\"60\"')","'Create folder'","form=>{const name=values(form).name.trim();requireValue(name.length>0,'Enter a folder name.');requireValue(!S.governance.folders.some(f=>f.name.toLowerCase()===name.toLowerCase()),"]}
+{"file":"documents.js","line":426,"owner":"doc-export-health","operation":"download","arguments":["'clearsight-data-checks.json'","JSON.stringify(recIntegrity(),null,2)"]}
+{"file":"documents.js","line":429,"owner":"approval-cancel-draft","operation":"go","arguments":["url"]}
+{"file":"documents.js","line":430,"owner":"approval-withdraw","operation":"openDialog","arguments":["'Withdraw this request?'","'Earlier decisions remain in the audit record.'","area('reason','Reason','','required minlength=\"10\"')","'Withdraw'","form=>{requireValue(r.status==='Pending','The request has already closed.');const note=values(form).reason.trim();requireValue(note.length>=10,'Provide a reason.');r.status='Cancel"]}
+{"file":"documents.js","line":431,"owner":"approval-export","operation":"download","arguments":["'clearsight-'+r.id+'-decision-record.json'","JSON.stringify({schema:'clearsight.internal-approval/1',demonstration:true,signatureType:'Named internal acknowledgement; no signing key or certificate',request:r,decisions:S.gover"]}
+{"file":"documents.js","line":432,"owner":"doc-help","operation":"openDialog","arguments":["'About this workspace'","'Local demonstration · synthetic records only.'","`<div class=\"stack\"><p>Uploads are stored in this browser when IndexedDB is available. Otherwise file bytes exist only in the current tab. Metadata uses separate browser storage.</"]}
+{"file":"documents.js","line":449,"owner":"","operation":"save","arguments":[]}
+{"file":"documents.js","line":449,"state":"S.governance.actorId","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"documents.js","line":452,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"documents.js","line":469,"owner":"actions['ix-publish-report']","operation":"save","arguments":[]}
+{"file":"documents.js","line":469,"state":"S.reportPacks[0].createdById","owner":"actions['ix-publish-report']","operator":"=","rhs":"MemberExpression"}
+{"file":"documents.js","line":500,"owner":"render","operation":"toast","arguments":["'Preview unavailable: '+err.message"]}
+{"file":"documents.js","line":503,"owner":"modalSave","operation":"DocumentBytes.clear","arguments":[]}
+{"file":"documents.js","line":504,"owner":"storageMode","operation":"DocumentBytes.mode","arguments":[]}
+{"file":"documents.js","line":553,"owner":"submissionDecide","operation":"audit","arguments":["`${findR(rid).code}: ${v.decision} from ${b.formVersionId}`","p.id","v.reviewer"]}
+{"file":"documents.js","line":553,"owner":"submissionDecide","operation":"save","arguments":[]}
+{"file":"documents.js","line":553,"owner":"submissionDecide","operation":"toast","arguments":["'Requirement conclusion recorded.'"]}
+{"file":"documents.js","line":557,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"experience.js","line":32,"state":"S.scope","owner":"scopeInit","operator":"??=","rhs":"ObjectExpression"}
+{"file":"experience.js","line":32,"state":"S.lossPeriod","owner":"scopeInit","operator":"??=","rhs":"Literal"}
+{"file":"experience.js","line":37,"state":"S.scopeInvalid","owner":"scopeInit","operator":"=","rhs":"UnaryExpression"}
+{"file":"experience.js","line":38,"state":"S.scope","owner":"scopeInit","operator":"=","rhs":"ObjectExpression"}
+{"file":"experience.js","line":44,"state":"S.programs.find(p=>p.id==='PRG-104').orgScopeIds","owner":"scopeInit","operator":"=","rhs":"ArrayExpression"}
+{"file":"experience.js","line":45,"state":"S.programs.find(p=>p.id==='PRG-105').orgScopeIds","owner":"scopeInit","operator":"=","rhs":"ArrayExpression"}
+{"file":"experience.js","line":46,"state":"S.orgSchema","owner":"scopeInit","operator":"=","rhs":"Literal"}
+{"file":"experience.js","line":63,"state":"S.scope","owner":"scopeChange","operator":"=","rhs":"ObjectExpression"}
+{"file":"experience.js","line":64,"state":"S.scope","owner":"scopeChange","operator":"=","rhs":"ObjectExpression"}
+{"file":"experience.js","line":65,"state":"S.scope.department","owner":"scopeChange","operator":"=","rhs":"Literal"}
+{"file":"experience.js","line":65,"state":"S.scope.unit","owner":"scopeChange","operator":"=","rhs":"Literal"}
+{"file":"experience.js","line":66,"state":"S.scope.unit","owner":"scopeChange","operator":"=","rhs":"Literal"}
+{"file":"experience.js","line":67,"owner":"scopeChange","operation":"save","arguments":[]}
+{"file":"experience.js","line":111,"owner":"modalSave","operation":"save","arguments":[]}
+{"file":"experience.js","line":117,"owner":"","operation":"save","arguments":[]}
+{"file":"experience.js","line":117,"owner":"","operation":"go","arguments":["current.name+'?'+p.toString()"]}
+{"file":"experience.js","line":117,"state":"S.lossPeriod","owner":"","operator":"=","rhs":"CallExpression"}
+{"file":"experience.js","line":154,"owner":"cxCreate","operation":"save","arguments":[]}
+{"file":"experience.js","line":154,"owner":"cxCreate","operation":"go","arguments":["'form-builder?form='+f.id"]}
+{"file":"experience.js","line":154,"owner":"cxCreate","operation":"openDialog","arguments":["source?'Use this template':'Create a form'","source?'A separate editable draft. The original template stays unchanged.':'Start with a title. Add questions and tables directly on the form.'","input('name','Form name',source?source.name+' · copy':'','text','required maxlength=\"160\" placeholder=\"e.g. Monthly branch review\"')","'Create form'","form=>{const name=values(form).name.trim();requireValue(name.length>1,'Give the form a meaningful title.');const f=source?clone(source):{fields:[],description:'',framework:''};Obje"]}
+{"file":"experience.js","line":156,"owner":"cxAddMenu","operation":"openDialog","arguments":["'Add to your form'","'Choose what you need. Edit the details directly on the form.'","`<div class=\"cx-add-groups\">${[['Questions',['text','paragraph','boolean','single','multi','dropdown','number','percentage','currency','date']],['Tables & grids',['matrix','multi_m"]}
+{"file":"experience.js","line":158,"owner":"cxRules","operation":"openDialog","arguments":["'Question rules'","q.label","`<details open><summary>When should this question appear?</summary><div class=\"stack mt16\">${select('when','Show question',[['','Always'],...f.fields.filter(x=>x.id!==id&&['single'","'Save rules'","form=>{const data=values(form),candidate=clone(f),field=candidate.fields.find(x=>x.id===id);field.condition=data.when?{field:data.when,equals:data.equals.trim()}:null;field.freshDa"]}
+{"file":"experience.js","line":159,"owner":"cxCalculation","operation":"openDialog","arguments":["'Calculate an answer'","q.label","`${select('operation','Calculation',[['sum','Sum'],['product','Multiply'],['average','Average']],q.calcOp||'product')}<div class=\"cx-requirement-picker\">${f.fields.filter(x=>x.id!=","'Save calculation'","form=>{const candidate=clone(f),x=candidate.fields.find(x=>x.id===id);x.mode='calculated';x.type='calculated';x.calcOp=values(form).operation;x.depends=new FormData(form).getAll('d"]}
+{"file":"experience.js","line":168,"owner":"cxSourceDialog","operation":"openDialog","arguments":["'How is this answered?'","d.targetLabel","`<div class=\"cx-source-choice\"><button class=\"${d.mode==='human'?'active':''}\" data-action=\"cx-source-mode\" data-id=\"human\">${icon('users')}<strong>Person answers</strong><span>A r","'Save'","form=>{\n  cxSourceCapture();const original=cxField(d.id),q=clone(original),target=d.columnId?q.columns.find(c=>c.id===d.columnId):q;\n  if(d.columnEdits)Object.assign(target,d.colum"]}
+{"file":"experience.js","line":179,"owner":"cxColumnDialog","operation":"openDialog","arguments":["'Edit column'","q.label","`<div class=\"stack\">${input('label','Column heading',c.label,'text','required maxlength=\"100\"')}${select('type','Answer format',[['text','Text'],['number','Number'],['percentage','","'Save column'","form=>{cxColumnCapture();if(c.type==='calculated'){c.formula=new FormData(form).getAll('formula');c.mode='calculated';}else if(c.mode==='calculated')c.mode='human';requireValue(c.l"]}
+{"file":"experience.js","line":185,"owner":"cx-source","operation":"openDialog","arguments":["'Connect a table column'","'Choose the column whose answers should come from a data source.'","`<div class=\"stack\">${q.columns.map(c=>btn(c.label,'cx-source-column',`data-id=\"${q.id}\" data-column=\"${c.id}\"`)).join('')}</div>`"]}
+{"file":"experience.js","line":195,"owner":"cx-format","operation":"openDialog","arguments":["'Change answer format'","q.label","`${select('type','Answer format',Object.entries(CX_TYPES),q.type)}<p class=\"small mt16\">Changing the format resets this question’s choices or table structure in the draft. Publishe","'Change format'","form=>{const type=values(form).type;if(type!==q.type){const next=faDefaultField(type,q.id);Object.assign(next,{label:q.label,help:q.help,required:q.required,mapping:q.mapping});Obj"]}
+{"file":"experience.js","line":215,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"experience.js","line":233,"owner":"modalSave","operation":"save","arguments":[]}
+{"file":"external-assessments.js","line":11,"state":"S.externalAssessmentsV212","owner":"ex212Store","operator":"??=","rhs":"ObjectExpression"}
+{"file":"external-assessments.js","line":66,"owner":"ex212Log","operation":"audit","arguments":["event+': external assessment '+request.id","request.assignmentId","recActor().name"]}
+{"file":"external-assessments.js","line":100,"owner":"ex212Create","operation":"save","arguments":[]}
+{"file":"external-assessments.js","line":102,"owner":"ex212Revoke","operation":"save","arguments":[]}
+{"file":"external-assessments.js","line":110,"owner":"ex212Export","operation":"save","arguments":[]}
+{"file":"external-assessments.js","line":136,"owner":"ex212Receive","operation":"save","arguments":[]}
+{"file":"external-assessments.js","line":141,"owner":"atSubmit","operation":"save","arguments":[]}
+{"file":"external-assessments.js","line":143,"owner":"atOpenSubmit","operation":"go","arguments":["atReviewRoute(submitted.id)"]}
+{"file":"external-assessments.js","line":143,"owner":"atOpenSubmit","operation":"toast","arguments":["'Submitted to the assigned independent reviewer.'"]}
+{"file":"external-assessments.js","line":143,"owner":"atOpenSubmit","operation":"openDialog","arguments":["'Submit received external response'","'The actual bank coordinator is recorded separately from the named external respondent.'","`<div class=\"stack\"><p><strong>${e(a.respondent.name)}</strong> · ${e(a.respondent.organization)}<br>Captured by ${e(recActor().name)} · cycle ${a.cycle}</p>${area('captureReferenc","'Submit for independent review'","form=>{flCheckContext(context);requireValue(atHash(atResponse(a))===before,'The draft changed while submission was being confirmed.');const submitted=atSubmit(a.id,values(form));go"]}
+{"file":"external-assessments.js","line":160,"owner":"saveLocal","operation":"localStorage.setItem","arguments":["key","JSON.stringify(local)"]}
+{"file":"external-assessments.js","line":186,"owner":"bind","operation":"download","arguments":["JSON.stringify(response,null,2)","'response-'+m.requestId.toLowerCase()+'.json'","'application/json'"]}
+{"file":"external-assessments.js","line":187,"owner":"bind","operation":"download","arguments":["JSON.stringify(draft,null,2)","'draft-'+m.requestId.toLowerCase()+'.json'","'application/json'"]}
+{"file":"external-assessments.js","line":187,"owner":"bind","operation":"download","arguments":["new Blob([data],{type:ref.mime})","ref.fileName"]}
+{"file":"external-assessments.js","line":190,"owner":"ex212RecipientRuntime","operation":"localStorage.getItem","arguments":["key"]}
+{"file":"external-assessments.js","line":216,"owner":"ex212OpenAssignment","operation":"go","arguments":["'external-assessments?assignment='+a.id"]}
+{"file":"external-assessments.js","line":216,"owner":"ex212OpenAssignment","operation":"toast","arguments":["'Named external response assigned. Prepare its recipient request.'"]}
+{"file":"external-assessments.js","line":216,"owner":"ex212OpenAssignment","operation":"openDialog","arguments":["existing?'External respondent and assignment':'Assign an external respondent'","'Keep the external person, organizational target, bank coordinator and reviewer distinct.'","`<div class=\"stack\">${select('scope','Program and exact target',choices.map(x=>[x.value,x.label]),existing?existing.programId+'::'+existing.target:first.value,'required')}${!existi","'Save external assignment'","form=>{flCheckContext(context);const data=values(form),chosen=choices.find(x=>x.value===data.scope);requireValue(chosen,'Choose a target from the original scoped list.');if(existin"]}
+{"file":"external-assessments.js","line":219,"owner":"ex212OpenCreate","operation":"go","arguments":["ex212Route(request.id)"]}
+{"file":"external-assessments.js","line":219,"owner":"ex212OpenCreate","operation":"toast","arguments":["'Recipient request prepared. Review it, then export the form.'"]}
+{"file":"external-assessments.js","line":219,"owner":"ex212OpenCreate","operation":"openDialog","arguments":["previous?'Reissue external request':'Prepare recipient request'","'Review the exact questions and optional reference files before exporting.'","`<div class=\"stack\"><p><strong>${e(a.respondent.name)}</strong> · ${e(a.respondent.email)}<br>${e(targetName(a.target))} · cycle ${a.cycle}</p>${input('title','Recipient-facing tit","'Prepare request'","form=>{flCheckContext(context);requireValue(atHash(a)===before,'The assignment changed while the request was being prepared.');const data=values(form),fieldIds=Array.from(form.quer"]}
+{"file":"external-assessments.js","line":228,"owner":"ex212-export","operation":"download","arguments":["result.fileName","result.html","'text/html'"]}
+{"file":"external-assessments.js","line":228,"owner":"ex212-export","operation":"toast","arguments":["'Recipient-only form exported. Use the agreed channel to share it.'"]}
+{"file":"external-assessments.js","line":230,"owner":"ex212-revoke","operation":"openDialog","arguments":["'Revoke external request'","'Later response imports will be blocked. An already shared offline file cannot be recalled.'","area('reason','Reason for revocation','','required minlength=\"15\" maxlength=\"1500\"')","'Revoke request'","form=>{flCheckContext(context);ex212Revoke(request.id,values(form).reason);render();}"]}
+{"file":"external-assessments.js","line":231,"owner":"ex212-receive","operation":"go","arguments":["atResponseRoute(result.assignmentId)"]}
+{"file":"external-assessments.js","line":231,"owner":"ex212-receive","operation":"toast","arguments":["'Response received into the named draft. Complete bank preparation and submit it for independent review.'"]}
+{"file":"external-assessments.js","line":233,"owner":"","operation":"toast","arguments":["error.message"]}
+{"file":"flow-polish.js","line":25,"owner":"faAttach","operation":"openDialog","arguments":["'No eligible program targets'","'The current location has no program target to receive this form.'","notice('Choose another location or adopt a program for this location first.')+link('Open programs','programs','primary')"]}
+{"file":"flow-polish.js","line":27,"owner":"faAttach","operation":"openDialog","arguments":["'Assign published assessment'","'The form version, target and organizational scope stay pinned.'","`<div class=\"stack\"><h3>${e(v.definition.name)} · v${v.number}</h3>${select('scope','Program and target',choices.map(x=>[x.value,x.label]),initial.value)}${slots.map(slot=>select('","'Assign / open response'","form=>{\n  flCheckContext(context);const data=values(form),chosen=choices.find(x=>x.value===data.scope);requireValue(chosen&&flTargetVisible(chosen.p,chosen.t),'Choose a target in t"]}
+{"file":"flow-polish.js","line":31,"owner":"faAttach","operation":"go","arguments":["'form-response?binding='+encodeURIComponent(existing.id)"]}
+{"file":"flow-polish.js","line":31,"owner":"faAttach","operation":"toast","arguments":["'Opened the existing response cycle.'"]}
+{"file":"flow-polish.js","line":32,"owner":"faAttach","operation":"audit","arguments":["'Assigned '+v.id+' to '+targetName(b.target)","b.programId","recActor().name"]}
+{"file":"flow-polish.js","line":32,"owner":"faAttach","operation":"go","arguments":["'form-response?binding='+b.id"]}
+{"file":"flow-polish.js","line":37,"owner":"faEditBindings","operation":"audit","arguments":["'Updated draft form source bindings'","b.programId","recActor().name"]}
+{"file":"flow-polish.js","line":37,"owner":"faEditBindings","operation":"openDialog","arguments":["'Configure assignment sources'","'Changes apply only to this draft response cycle.'","`<div class=\"stack\">${slots.map(slot=>select('slot-'+slot,slot,[['','Unbound'],...FA_CONNECTORS.filter(c=>c.slot===slot).map(c=>[c.id,c.name])],b.connections[slot]||'')).join('')}<","'Save sources'","form=>{flCheckContext(context);const live=flBinding(id);requireValue(live.res?.status!=='Submitted'&&!live.b.nextBindingId&&recStable(live.b.connections)===before,'This assignment "]}
+{"file":"flow-polish.js","line":41,"owner":"flFormCorrection","operation":"go","arguments":["'form-response?binding='+encodeURIComponent(b.nextBindingId)"]}
+{"file":"flow-polish.js","line":43,"owner":"flFormCorrection","operation":"openDialog","arguments":["'Request an assessment correction'","'The submitted answers, files and review receipts remain unchanged.'","`<div class=\"stack\">${select('reviewer','Requesting reviewer',CS_SEED.people,p.reviewer)}${area('reason','What must be corrected?','','required minlength=\"15\" maxlength=\"1800\"')}<p","'Create correction cycle'","form=>{\n  flCheckContext(context);const x=values(form),live=flBinding(id);requireValue(live.res===res&&res.status==='Submitted'&&!b.nextBindingId&&res.submissionHash===digest&&subm"]}
+{"file":"flow-polish.js","line":50,"owner":"flFormCorrection","operation":"audit","arguments":["'Returned form response for correction cycle '+next.responseCycle","p.id","x.reviewer"]}
+{"file":"flow-polish.js","line":52,"owner":"flFormCorrection","operation":"go","arguments":["'form-response?binding='+next.id"]}
+{"file":"flow-polish.js","line":52,"owner":"flFormCorrection","operation":"toast","arguments":["'Correction draft created. The submitted source remains unchanged.'"]}
+{"file":"flow-polish.js","line":72,"owner":"modalSave","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":79,"owner":"flAssessmentCorrection","operation":"openDialog","arguments":["'Return assessment for correction'","'Current requirement conclusions remain visible until another independent review.'","`<div class=\"stack\">${select('reviewer','Requesting reviewer',CS_SEED.people,p.reviewer)}${area('reason','Corrections required','','required minlength=\"15\" maxlength=\"1800\"')}</div","'Open correction draft'","form=>{\n  flCheckContext(context);requireValue(flTargetVisible(p,target)&&getAssessment(p,target)===a&&a.status==='Submitted'&&recStable(a)===original,'The assessment changed while"]}
+{"file":"flow-polish.js","line":81,"owner":"flAssessmentCorrection","operation":"history.push","arguments":["{...historical,archivedAt:new Date().toISOString(),returnedBy:data.reviewer,returnReason:data.reason.trim()}"]}
+{"file":"flow-polish.js","line":83,"owner":"flAssessmentCorrection","operation":"audit","arguments":["'Returned assessment for correction: '+targetName(target)","p.id","data.reviewer"]}
+{"file":"flow-polish.js","line":83,"owner":"flAssessmentCorrection","operation":"go","arguments":["'assessment?id='+p.id+'&target='+encodeURIComponent(target)"]}
+{"file":"flow-polish.js","line":83,"state":"S.assessments[assessmentKey(p,target)]","owner":"flAssessmentCorrection","operator":"=","rhs":"Identifier"}
+{"file":"flow-polish.js","line":97,"owner":"jRequirementDecision","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":102,"owner":"docEvidenceDialog","operation":"openDialog","arguments":["'No assessment target in this location'","'Choose a location with an active program target.'","notice('Evidence needs a program, target and applicable question.')+link('Programs','programs','primary')"]}
+{"file":"flow-polish.js","line":105,"owner":"rebuild","operation":"openDialog","arguments":["'No applicable assessment questions'","'This program needs applicable requirements before evidence can be added.'","link('Open program',flProgramRoute(chosen.p,t),'primary')"]}
+{"file":"flow-polish.js","line":106,"owner":"rebuild","operation":"openDialog","arguments":["'Link document to assessment'","'Select the program target, applicable question and exact source file.'","`<div class=\"stack\">${select('scope','Program and target',choices.map(x=>[x.value,x.label]),chosen.value,'data-doc-evidence-scope')}${select('question','Assessment question',questi","'Submit document'","form=>{\n   flCheckContext(context);const data=values(form),live=choices.find(x=>x.value===data.scope);requireValue(live&&flTargetVisible(live.p,live.t),'Choose a target in the orig"]}
+{"file":"flow-polish.js","line":107,"owner":"rebuild","operation":"go","arguments":["'evidence-review?id='+evidence.id"]}
+{"file":"flow-polish.js","line":107,"owner":"rebuild","operation":"toast","arguments":["'Opened the evidence observation for review.'"]}
+{"file":"flow-polish.js","line":119,"owner":"flEvidenceRefresh","operation":"go","arguments":["'evidence-review?id='+replacement.id"]}
+{"file":"flow-polish.js","line":121,"owner":"flEvidenceRefresh","operation":"openDialog","arguments":["'Submit refreshed document'","'The program, target and question remain pinned to this observation.'","`<div class=\"stack\"><div class=\"source-block\"><strong>${e(p?.name||'Independent evidence')} · ${e(targetName(old.target))}</strong><p>${e(old.question)} · ${e(findQ(old.question)?.","'Submit document for review'","form=>{\n  flCheckContext(context);flEvidence(id);const data=values(form);if(typeof d210Reviewers==='function'){const reviewers=d210Reviewers(old.program,old.target);data.reviewerId"]}
+{"file":"flow-polish.js","line":127,"owner":"flEvidenceRefresh","operation":"audit","arguments":["'Submitted refreshed evidence '+replacement.id","old.program||old.id","recActor().name"]}
+{"file":"flow-polish.js","line":127,"owner":"flEvidenceRefresh","operation":"go","arguments":["'evidence-review?id='+replacement.id"]}
+{"file":"flow-polish.js","line":145,"owner":"jEvidenceDecision","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":149,"owner":"docCommitUpload","operation":"go","arguments":["returnTo"]}
+{"file":"flow-polish.js","line":151,"owner":"flStoreApproval","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":151,"state":"S.flowDrafts","owner":"flStoreApproval","operator":"??=","rhs":"ObjectExpression"}
+{"file":"flow-polish.js","line":151,"state":"S.flowDrafts.approval","owner":"flStoreApproval","operator":"=","rhs":"CallExpression"}
+{"file":"flow-polish.js","line":154,"owner":"approvalStart","operation":"go","arguments":["'approval-request'"]}
+{"file":"flow-polish.js","line":154,"owner":"approvalStart","operation":"toast","arguments":["existing.subject.type===subject.type&&existing.subject.id===subject.id?'Resumed the saved approval request.':'Finish or discard the saved approval request before starting another.'"]}
+{"file":"flow-polish.js","line":171,"owner":"wrapped","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":179,"owner":"flReopenCase","operation":"audit","arguments":["'Reopened privacy case '+record.id","record.activity","recActor().name"]}
+{"file":"flow-polish.js","line":179,"owner":"flReopenCase","operation":"go","arguments":["'privacy-case?id='+record.id"]}
+{"file":"flow-polish.js","line":179,"owner":"flReopenCase","operation":"openDialog","arguments":["'Reopen this privacy case'","'The closure decision remains in history; a new investigation requires another independent review.'","`<div class=\"stack\">${area('reason','New information / reason to reopen','','required minlength=\"20\" maxlength=\"1800\"')}${input('deadline','New internal target',addDays(S.asOf,7),'","'Reopen investigation'","form=>{flCheckContext(context);requireValue(record.state==='Closed'&&recStable(record)===before,'The case changed while reopening was prepared.');const data=values(form);requireVal"]}
+{"file":"flow-polish.js","line":195,"owner":"taskDetail","operation":"go","arguments":["projected.route"]}
+{"file":"flow-polish.js","line":199,"owner":"taskDetail","operation":"audit","arguments":["'Completed action '+task.title","task.ref","recActor().name"]}
+{"file":"flow-polish.js","line":199,"owner":"taskDetail","operation":"toast","arguments":["'Action completed. The related source decision is unchanged.'"]}
+{"file":"flow-polish.js","line":199,"owner":"taskDetail","operation":"openDialog","arguments":["task.title","task.kind+' · '+id","`<div class=\"stat-list\"><div><span>Owner</span><strong>${e(task.owner)}</strong></div><div><span>Due</span><strong>${date(task.due)}</strong></div><div><span>State</span>${pill(tas","can?'Mark action completed':''","can?form=>{flCheckContext(context);const live=flTask(id).task;requireValue(live===task&&recStable(live)===before&&live.status!=='Completed','The action changed while completion was"]}
+{"file":"flow-polish.js","line":201,"owner":"flReopenTask","operation":"audit","arguments":["'Reopened action '+task.title","task.ref","recActor().name"]}
+{"file":"flow-polish.js","line":201,"owner":"flReopenTask","operation":"toast","arguments":["'Action reopened with the earlier completion preserved.'"]}
+{"file":"flow-polish.js","line":201,"owner":"flReopenTask","operation":"openDialog","arguments":["'Reopen this action'","'Keep the previous completion outcome and assign a new target.'","`<div class=\"stack\">${area('reason','New information / remaining work','','required minlength=\"15\" maxlength=\"1800\"')}${select('owner','Accountable owner',CS_SEED.people,task.owner","'Reopen action'","form=>{flCheckContext(context);requireValue(flTask(id).task===task&&task.status==='Completed'&&recStable(task)===before,'The action changed while reopening was prepared.');flValida"]}
+{"file":"flow-polish.js","line":230,"owner":"flResolveNotification","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":234,"owner":"fl-form-save-return","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":234,"owner":"fl-form-save-return","operation":"go","arguments":["flProgramRoute(p,b.target)"]}
+{"file":"flow-polish.js","line":234,"owner":"fl-form-save-return","operation":"toast","arguments":["'Response draft saved.'"]}
+{"file":"flow-polish.js","line":236,"owner":"fl-assessment-save-return","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":236,"owner":"fl-assessment-save-return","operation":"go","arguments":["flProgramRoute(p,target)"]}
+{"file":"flow-polish.js","line":236,"owner":"fl-assessment-save-return","operation":"toast","arguments":["'Assessment draft saved.'"]}
+{"file":"flow-polish.js","line":237,"owner":"fl-assessment-history","operation":"openDialog","arguments":["'Submitted assessment · run '+(run.runRevision||Number(el.dataset.index)+1)","'Historical source; current answers and conclusions are unchanged.'","`<p>${e(run.returnReason||'')}</p>${table(['Question','Submitted answer'],Object.entries(run.answers||{}).map(([id,value])=>({cells:[e(findQ(id)?.title||id),e(value)]})))}`"]}
+{"file":"flow-polish.js","line":240,"owner":"fl-approval-save-return","operation":"go","arguments":["draft.returnRoute||'documents'"]}
+{"file":"flow-polish.js","line":240,"owner":"fl-approval-save-return","operation":"toast","arguments":["'Approval preparation saved. Resume it from Documents.'"]}
+{"file":"flow-polish.js","line":243,"owner":"fl-reset-preview","operation":"save","arguments":[]}
+{"file":"flow-polish.js","line":243,"owner":"fl-reset-preview","operation":"openDialog","arguments":["'Start a fresh response preview?'","'The form definition and every program assignment stay unchanged.'","'<p>This removes the preview answers and its attachment links, not the files themselves.</p>'","'Reset preview'","()=>{requireValue(!faBinding()&&faResponseKey()===key,'The preview context changed.');delete faInit().responses[key];S.governance.links=S.governance.links.filter(l=>!(l.subject.typ"]}
+{"file":"flow-polish.js","line":243,"state":"S.governance.links","owner":"fl-reset-preview","operator":"=","rhs":"CallExpression"}
+{"file":"forms.js","line":54,"state":"S.formStudio","owner":"faInit","operator":"=","rhs":"ObjectExpression"}
+{"file":"forms.js","line":60,"owner":"faEdited","operation":"save","arguments":[]}
+{"file":"forms.js","line":145,"owner":"faRun","operation":"audit","arguments":["'Synthetic form check run '+run.id+' · '+checks.length+' observations'","binding?.programId||def.id"]}
+{"file":"forms.js","line":145,"owner":"faRun","operation":"toast","arguments":["`Recorded ${checks.length} synthetic observations. No external calls were made.`"]}
+{"file":"forms.js","line":154,"owner":"faCreate","operation":"audit","arguments":["'Created assessment form '+f.name","f.id"]}
+{"file":"forms.js","line":154,"owner":"faCreate","operation":"go","arguments":["'form-builder?form='+f.id"]}
+{"file":"forms.js","line":154,"owner":"faCreate","operation":"openDialog","arguments":["'Create assessment form'","'One schema for human, integration and hybrid assessment instruments.'","`<div class=\"stack\">${input('name','Form name','','text','required maxlength=\"160\"')}${select('mode','Start with',['Human','Integration','Hybrid'],'Human')}${area('description','Pu","'Create form'","form=>{const x=values(form),f={id:uid('FORM'),name:x.name.trim(),mode:x.mode,framework:'',description:x.description.trim(),revision:1,status:'Draft',fields:[]};if(x.mode==='Human')"]}
+{"file":"forms.js","line":155,"owner":"faSettings","operation":"openDialog","arguments":["'Form settings'","'Framework seed linkage is a template relationship, not another requirement definition.'","`<div class=\"stack\">${input('name','Form name',f.name,'text','required maxlength=\"160\"')}${area('description','Purpose and guidance',f.description)}${select('framework','Seed with ","'Save settings'","form=>{const x=values(form);f.name=x.name.trim();f.description=x.description.trim();f.framework=x.framework;faEdited(f);render();}"]}
+{"file":"forms.js","line":156,"owner":"faAdd","operation":"openDialog","arguments":["'Add a field'","'Choose the answer shape first; configure its source independently.'","`<div class=\"fa-type-catalog\">${Object.entries(FA_TYPES).map(([id,name])=>btn(name,'fa-add-type',`data-id=\"${id}\"`,'small')).join('')}</div>`"]}
+{"file":"forms.js","line":157,"owner":"faColumns","operation":"openDialog","arguments":["'Mixed-grid columns'","'Typed column schema. Integration and calculated cells are read-only to respondents.'","notice('Advanced demo editor: change labels, types, options, required, min/max, formula inputs, or add an integration check copied from a seeded column. The production UI should ex","'Apply columns'","form=>{let columns;try{columns=JSON.parse(values(form).columns);}catch{fail('Column JSON is invalid.');}requireValue(Array.isArray(columns)&&columns.length>0&&columns.length<=30,'U","''"]}
+{"file":"forms.js","line":163,"owner":"faApplySettings","operation":"toast","arguments":["'Field configuration saved. Published assignments are unchanged.'"]}
+{"file":"forms.js","line":165,"owner":"faPublish","operation":"openDialog","arguments":["'Form is not ready to publish'","'Resolve these definition issues.'","`<div class=\"fa-errors\">${errs.map(e).join('<br>')}</div>`"]}
+{"file":"forms.js","line":165,"owner":"faPublish","operation":"audit","arguments":["'Published form '+f.id+' version '+version","f.id"]}
+{"file":"forms.js","line":165,"owner":"faPublish","operation":"toast","arguments":["'Version published. Attach it to a scoped program assessment.'"]}
+{"file":"forms.js","line":165,"owner":"faPublish","operation":"openDialog","arguments":["'Publish a form version'","'This creates an immutable local definition snapshot, not a compliance decision.'","`<h3>${e(f.name)}</h3><p>${f.fields.length} fields · ${faChecks(f).length} checks · ${faSlots(f).length} logical connection slots.</p>${notice('Existing assignments remain pinned t","'Publish version'","()=>{const studio=faInit(),version=(faLatest(f)?.number||0)+1;f.revision=version;f.status='Published';f.mode=faActualMode(f);studio.versions.push({id:f.id+'@'+version,formId:f.id,n","''"]}
+{"file":"forms.js","line":166,"owner":"faAttach","operation":"audit","arguments":["'Attached '+v.id+' to '+targetName(target)","pid"]}
+{"file":"forms.js","line":166,"owner":"faAttach","operation":"go","arguments":["'form-response?binding='+b.id"]}
+{"file":"forms.js","line":166,"owner":"faAttach","operation":"openDialog","arguments":["'Attach assessment form'","'Pin the published version to one program and exact assessment target.'","`<h3>${e(v.definition.name)} ${pill('v'+v.number,'blue')}</h3><div class=\"stack\">${select('scope','Program and target',scopes,programId?scopes.find(x=>x[0].startsWith(programId+'::","'Attach published form'","form=>{const x=values(form),[pid,target]=x.scope.split('::'),p=S.programs.find(z=>z.id===pid);requireValue(p?.targets.includes(target),'Target must belong to this program.');requir"]}
+{"file":"forms.js","line":167,"owner":"faEditBindings","operation":"audit","arguments":["'Updated demo form source bindings'","b.programId"]}
+{"file":"forms.js","line":167,"owner":"faEditBindings","operation":"openDialog","arguments":["'Bind technical data sources'","'Bindings belong to this assignment’s program and target.'","`<p>${e(targetName(b.target))}</p><div class=\"stack\">${slots.map(slot=>select('slot-'+slot,slot,[['','Unbound'],...FA_CONNECTORS.filter(c=>c.slot===slot).map(c=>[c.id,c.name])],b.c","'Save bindings'","form=>{const x=values(form);b.connections=Object.fromEntries(slots.map(slot=>[slot,x['slot-'+slot]||'']));audit('Updated demo form source bindings',b.programId);render();}"]}
+{"file":"forms.js","line":168,"owner":"faExample","operation":"save","arguments":[]}
+{"file":"forms.js","line":168,"owner":"faExample","operation":"toast","arguments":["'Loaded explicitly synthetic human answers. Technical observations were not changed.'"]}
+{"file":"forms.js","line":169,"owner":"faSubmit","operation":"audit","arguments":["'Submitted form assessment snapshot'","faBinding()?.programId||def.id","res.submittedBy"]}
+{"file":"forms.js","line":169,"owner":"faSubmit","operation":"toast","arguments":["'Submitted for review. Requirement evaluations are unchanged.'"]}
+{"file":"forms.js","line":169,"owner":"faSubmit","operation":"openDialog","arguments":["'Submit assessment snapshot'","'Failures and unknowns are retained for review; submission does not imply compliance.'","select('respondent','Submitting respondent',CS_SEED.people,CS_SEED.people[0])+`<p class=\"mt16\">${checks.length} technical fields · ${unknown.length} unresolved. The form version, a","'Submit snapshot'","form=>{res.status='Submitted';res.submittedBy=values(form).respondent;res.submittedAt=new Date().toISOString();res.definitionSnapshot=clone(def);res.snapshot={answers:clone(res.ans","''"]}
+{"file":"forms.js","line":170,"owner":"faRunDetail","operation":"openDialog","arguments":["r.id","'Synthetic execution record · exact rule, source and scope are retained.'","`<div class=\"fa-run-summary\">${[['Collected',v.filter(x=>x.execution==='Succeeded').length],['Pass',v.filter(x=>x.result==='Pass').length],['Fail',v.filter(x=>x.result==='Fail').le","''","null","''"]}
+{"file":"forms.js","line":171,"owner":"faPaste","operation":"save","arguments":[]}
+{"file":"forms.js","line":171,"owner":"faPaste","operation":"openDialog","arguments":["'Paste table rows'","'Tab-separated input. No header row. Source-backed and calculated cells cannot be imported.'","`<p class=\"small\">Column order: ${cols.map(c=>e(c.label)).join(' → ')}. Multiple selections use | separators.</p>${area('table','Rows','','required rows=\"10\"')}`","'Replace grid rows'","form=>{const lines=values(form).table.trim().split(/\\r?\\n/);requireValue(lines.length>0&&lines.length<=100,'Paste 1–100 rows.');const rows=lines.map((line,i)=>{const values=line.sp"]}
+{"file":"forms.js","line":174,"owner":"fa-add-type","operation":"go","arguments":["`form-builder?form=${f.id}&field=${q.id}`"]}
+{"file":"forms.js","line":175,"owner":"fa-select","operation":"go","arguments":["`form-builder?form=${faForm().id}&field=${el.dataset.id}&inspector=${current.params.get('inspector')||'field'}`"]}
+{"file":"forms.js","line":176,"owner":"fa-inspector","operation":"go","arguments":["`form-builder?form=${faForm().id}&field=${faFieldSelected(faForm()).id}&inspector=${el.dataset.id}`"]}
+{"file":"forms.js","line":181,"owner":"fa-export","operation":"download","arguments":["'clearsight-form-schema.json'","JSON.stringify({demonstrationOnly:true,definition:faInit().forms.find(x=>x.id===el.dataset.id)},null,2)"]}
+{"file":"forms.js","line":182,"owner":"fa-export-run","operation":"download","arguments":["'clearsight-form-check-run.json'","JSON.stringify({demonstrationOnly:true,run:faInit().runs.find(x=>x.id===el.dataset.id)},null,2)"]}
+{"file":"forms.js","line":184,"owner":"fa-add-row","operation":"save","arguments":[]}
+{"file":"forms.js","line":185,"owner":"fa-remove-row","operation":"save","arguments":[]}
+{"file":"forms.js","line":189,"owner":"","operation":"save","arguments":[]}
+{"file":"forms.js","line":194,"owner":"","operation":"save","arguments":[]}
+{"file":"forms.js","line":195,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"forms.js","line":196,"owner":"","operation":"save","arguments":[]}
+{"file":"forms.js","line":201,"owner":"modalSave","operation":"save","arguments":[]}
+{"file":"forms.js","line":215,"owner":"faColumnDialog","operation":"openDialog","arguments":["'Configure grid columns'","'Each column has its own type, input source and validation rules.'","`<div class=\"fa-stack\">${d.columns.map((c,i)=>`<section class=\"source-block\"><div class=\"row between mb16\"><strong class=\"mono\">${e(c.id)}</strong>${btn('Remove','fa-column-remove'","'Apply columns'","()=>{faColumnCapture();const f=faForm(),candidate=clone(f);candidate.fields.find(x=>x.id===d.fieldId).columns=clone(d.columns);for(const c of d.columns){requireValue(c.label.trim()","''"]}
+{"file":"governance-interactions.js","line":8,"state":"S.governanceInteractions","owner":"giState","operator":"??=","rhs":"ObjectExpression"}
+{"file":"governance-interactions.js","line":52,"owner":"giOpenNotificationSource","operation":"go","arguments":["'notification?id='+encodeURIComponent(event.id)"]}
+{"file":"governance-interactions.js","line":52,"owner":"giOpenNotificationSource","operation":"go","arguments":["'work-item?id='+encodeURIComponent(task.id)"]}
+{"file":"governance-interactions.js","line":52,"owner":"giOpenNotificationSource","operation":"go","arguments":["route"]}
+{"file":"governance-interactions.js","line":57,"owner":"actions['n-clear-filters']","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":61,"owner":"actions['n-reset-refinements']","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":63,"owner":"nFollowUp","operation":"go","arguments":["'work-item?id='+encodeURIComponent(existing.id)"]}
+{"file":"governance-interactions.js","line":63,"owner":"modalSave","operation":"go","arguments":["'work-item?id='+encodeURIComponent(event.followUpId)"]}
+{"file":"governance-interactions.js","line":68,"state":"S.accessControl","owner":"giWithAccess","operator":"=","rhs":"Identifier"}
+{"file":"governance-interactions.js","line":68,"state":"S.accessControl","owner":"giWithAccess","operator":"=","rhs":"Identifier"}
+{"file":"governance-interactions.js","line":77,"owner":"gvNewRole","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":81,"owner":"gvSaveRole","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":91,"owner":"gvNewRole","operation":"go","arguments":["'role-detail?id='+gvState().draftRole.sourceId"]}
+{"file":"governance-interactions.js","line":91,"owner":"gvNewRole","operation":"toast","arguments":["'Resumed the saved role draft. Finish or discard it before starting another.'"]}
+{"file":"governance-interactions.js","line":109,"owner":"modalSave","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":124,"owner":"giTestPolicy","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":130,"owner":"gvSavePolicy","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":131,"owner":"actions['gv-new-policy']","operation":"go","arguments":["'escalation-policy?id='+gvState().draftPolicy.sourceId"]}
+{"file":"governance-interactions.js","line":131,"owner":"actions['gv-new-policy']","operation":"toast","arguments":["'Resumed the saved policy draft. Finish or discard it before starting another.'"]}
+{"file":"governance-interactions.js","line":139,"owner":"giRefreshApproval","operation":"toast","arguments":["'Draft refreshed to the current source. Review its version and routing before sending.'"]}
+{"file":"governance-interactions.js","line":141,"owner":"approvalSend","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":150,"owner":"giSafe","operation":"toast","arguments":["error.message"]}
+{"file":"governance-interactions.js","line":154,"owner":"","operation":"go","arguments":["'role-change-review'"]}
+{"file":"governance-interactions.js","line":161,"owner":"gi-discard-open","operation":"save","arguments":[]}
+{"file":"governance-interactions.js","line":161,"owner":"gi-discard-open","operation":"go","arguments":["(kind==='role'?'role-detail':'escalation-policy')+'?id='+encodeURIComponent(target)"]}
+{"file":"governance-interactions.js","line":166,"owner":"","operation":"go","arguments":["giRoute('work',{owner:v.owner,lane:v.lane,kind:v.kind,q:v.q,tab:null})"]}
+{"file":"governance-interactions.js","line":166,"owner":"","operation":"go","arguments":["giRoute('access-review',{tab:v.tab,state:v.state,person:v.person,q:v.q})"]}
+{"file":"governance-interactions.js","line":166,"owner":"","operation":"toast","arguments":["error.message"]}
+{"file":"governance-interactions.js","line":167,"owner":"","operation":"save","arguments":[]}
+{"file":"governance.js","line":20,"owner":"gvAudit","operation":"audit","arguments":["action","ref","row.by"]}
+{"file":"governance.js","line":24,"state":"S.accessControl","owner":"gvInit","operator":"=","rhs":"ObjectExpression"}
+{"file":"governance.js","line":44,"owner":"gvInit","operation":"save","arguments":[]}
+{"file":"governance.js","line":67,"owner":"gvDraftRole","operation":"save","arguments":[]}
+{"file":"governance.js","line":78,"owner":"gvSaveRole","operation":"gvAudit","arguments":["(idx>=0?'Updated':'Created')+' role'","next.id","d.reason"]}
+{"file":"governance.js","line":78,"owner":"gvSaveRole","operation":"go","arguments":["'role-detail?id='+next.id"]}
+{"file":"governance.js","line":78,"owner":"gvSaveRole","operation":"toast","arguments":["'Role saved; scope and separation of duties checked.'"]}
+{"file":"governance.js","line":79,"owner":"gvNewRole","operation":"save","arguments":[]}
+{"file":"governance.js","line":79,"owner":"gvNewRole","operation":"go","arguments":["'role-detail?id=new'"]}
+{"file":"governance.js","line":85,"owner":"gvAssignDialog","operation":"gvAudit","arguments":["'Assigned '+r.name","a.id","v.reason+' · '+gvPerson(v.userId).name+' · '+gvScope(v.scopeId)"]}
+{"file":"governance.js","line":85,"owner":"gvAssignDialog","operation":"toast","arguments":["'Role assigned within the selected scope and validity dates.'"]}
+{"file":"governance.js","line":85,"owner":"gvAssignDialog","operation":"openDialog","arguments":["'Assign a scoped role'","'The person, role, dates and maximum scope are checked before assignment.'","`<div class=\"field-grid\"><label>Person<select name=\"userId\">${gvPeopleOptions()}</select></label><label>Role<select name=\"roleId\">${gvRoleOptions('ROLE-CONTRIBUTOR')}</select></lab","'Assign role'","form=>{const v=values(form),r=gvRole(v.roleId);requireValue(r?.status==='Active'&&gvPerson(v.userId),'Choose an active role and known person.');validDate(v.starts,'Start date',fals"]}
+{"file":"governance.js","line":87,"owner":"gvAssignmentDialog","operation":"gvAudit","arguments":["remove?'Revoked role assignment':'Recertified role assignment'","a.id","v.reason"]}
+{"file":"governance.js","line":87,"owner":"gvAssignmentDialog","operation":"toast","arguments":["'Access decision recorded.'"]}
+{"file":"governance.js","line":87,"owner":"gvAssignmentDialog","operation":"openDialog","arguments":["revoke?'Revoke role assignment':'Review role assignment'","gvPerson(a.userId).name+' · '+gvRole(a.roleId).name","`<p>Scope: <strong>${e(gvScope(a.scopeId))}</strong>. ${e(a.reason)}</p>${!revoke?`<label>Decision<select name=\"decision\"><option value=\"retain\">Retain access</option><option value","'Record decision'","form=>{const v=values(form);requireValue(v.reason.trim().length>=12,'Record the reason for this access decision.');const remove=revoke||v.decision==='revoke';if(remove){if(a.roleId"]}
+{"file":"governance.js","line":88,"owner":"gvDirectDialog","operation":"gvAudit","arguments":["'Added '+v.effect+' rule'","v.permission","v.reason+' · '+gvPerson(v.userId).name"]}
+{"file":"governance.js","line":88,"owner":"gvDirectDialog","operation":"toast","arguments":["'Direct rule recorded with expiry and reviewer.'"]}
+{"file":"governance.js","line":88,"owner":"gvDirectDialog","operation":"openDialog","arguments":["'Add a direct permission rule'","'Time-limited rules need an independent reviewer and a business reason.'","`<div class=\"field-grid\"><label>Person<select name=\"userId\">${gvPeopleOptions('USR-01')}</select></label><label>Effect<select name=\"effect\"><option value=\"deny\">Deny</option><optio","'Record direct rule'","form=>{const v=values(form);requireValue(gvPerson(v.userId)&&gvPerson(v.approvedBy)&&(v.scopeId===''||orgNode(v.scopeId)),'Choose a known person, reviewer and scope.');requireValue"]}
+{"file":"governance.js","line":93,"owner":"gvPolicyDraft","operation":"save","arguments":[]}
+{"file":"governance.js","line":95,"owner":"gvSavePolicy","operation":"gvAudit","arguments":["'Saved escalation policy'","p.id","d.reason+' · version '+p.version"]}
+{"file":"governance.js","line":95,"owner":"gvSavePolicy","operation":"go","arguments":["'escalation-matrix'"]}
+{"file":"governance.js","line":95,"owner":"gvSavePolicy","operation":"toast","arguments":["'Escalation policy saved. Run a simulation to inspect routing and timing.'"]}
+{"file":"governance.js","line":101,"owner":"gvError","operation":"toast","arguments":["err.message"]}
+{"file":"governance.js","line":105,"owner":"gv-discard-role","operation":"save","arguments":[]}
+{"file":"governance.js","line":105,"owner":"gv-discard-role","operation":"go","arguments":["'roles'"]}
+{"file":"governance.js","line":108,"owner":"gv-revoke-direct","operation":"gvAudit","arguments":["'Revoked direct rule'","d.id","v.reason"]}
+{"file":"governance.js","line":108,"owner":"gv-revoke-direct","operation":"openDialog","arguments":["'Revoke direct rule'","gvPerson(d.userId).name+' · '+d.permission","'<label>Reason<textarea name=\"reason\" minlength=\"12\" required></textarea></label>'","'Revoke rule'","form=>{const v=values(form);requireValue(v.reason.trim().length>=12,'Record a reason for revocation.');d.status='Revoked';gvAudit('Revoked direct rule',d.id,v.reason);render();}"]}
+{"file":"governance.js","line":109,"owner":"gv-export-access","operation":"download","arguments":["'clearsight-access-register.json'","JSON.stringify({synthetic:true,evaluatedAt:gvToday(),scope:clone(S.scope),roles:clone(gvState().roles),assignments:gvState().assignments.filter(a=>!selectedScope()||gvOverlap(selec"]}
+{"file":"governance.js","line":110,"owner":"gv-new-policy","operation":"save","arguments":[]}
+{"file":"governance.js","line":110,"owner":"gv-new-policy","operation":"go","arguments":["'escalation-policy?id=new'"]}
+{"file":"governance.js","line":112,"owner":"gv-discard-policy","operation":"save","arguments":[]}
+{"file":"governance.js","line":112,"owner":"gv-discard-policy","operation":"go","arguments":["'escalation-matrix'"]}
+{"file":"governance.js","line":113,"owner":"gv-add-level","operation":"save","arguments":[]}
+{"file":"governance.js","line":114,"owner":"gv-remove-level","operation":"save","arguments":[]}
+{"file":"governance.js","line":115,"owner":"gv-select-policy","operation":"save","arguments":[]}
+{"file":"governance.js","line":116,"owner":"gv-export-simulation","operation":"download","arguments":["'clearsight-escalation-simulation.json'","JSON.stringify({synthetic:true,deliveryPerformed:false,...gvState().simulation},null,2)"]}
+{"file":"governance.js","line":118,"owner":"","operation":"save","arguments":[]}
+{"file":"governance.js","line":118,"owner":"","operation":"save","arguments":[]}
+{"file":"governance.js","line":118,"owner":"","operation":"save","arguments":[]}
+{"file":"governance.js","line":119,"owner":"","operation":"save","arguments":[]}
+{"file":"governance.js","line":120,"owner":"","operation":"save","arguments":[]}
+{"file":"governance.js","line":120,"owner":"","operation":"save","arguments":[]}
+{"file":"inbox.js","line":110,"owner":"inboxEmit","operation":"save","arguments":[]}
+{"file":"inbox.js","line":133,"state":"S.notificationsV28","owner":"inboxInit","operator":"??=","rhs":"ObjectExpression"}
+{"file":"inbox.js","line":208,"owner":"nDetailView","operation":"save","arguments":[]}
+{"file":"inbox.js","line":218,"owner":"nSnoozeDialog","operation":"save","arguments":[]}
+{"file":"inbox.js","line":218,"owner":"nSnoozeDialog","operation":"go","arguments":["'inbox'"]}
+{"file":"inbox.js","line":218,"owner":"nSnoozeDialog","operation":"toast","arguments":["'Snoozed until '+nTime(until.toISOString())+'.'"]}
+{"file":"inbox.js","line":218,"owner":"nSnoozeDialog","operation":"openDialog","arguments":["'Snooze '+events.length+' '+(events.length===1?'notification':'notifications')","'Snoozing changes only your inbox. Source deadlines and escalation clocks continue.'","select('duration','Return to inbox',[['hour','In one hour'],['tomorrow','Tomorrow at 09:00 WAT'],['week','In seven days at 09:00 WAT']],'tomorrow')","'Snooze'","form=>{requireValue(nActor()===actor,'The acting recipient changed. Reopen snooze for the intended inbox.');const duration=values(form).duration,now=new Date();let until;if(duratio"]}
+{"file":"inbox.js","line":222,"owner":"nFollowUp","operation":"go","arguments":["'work'"]}
+{"file":"inbox.js","line":222,"owner":"nFollowUp","operation":"toast","arguments":["'The existing follow-up is in Work & Approvals.'"]}
+{"file":"inbox.js","line":224,"owner":"nFollowUp","operation":"audit","arguments":["'Created notification follow-up: '+task.title","task.ref","nPerson(actor)"]}
+{"file":"inbox.js","line":224,"owner":"nFollowUp","operation":"save","arguments":[]}
+{"file":"inbox.js","line":224,"owner":"nFollowUp","operation":"toast","arguments":["'Follow-up created for '+nPerson(v.owner)+'.'"]}
+{"file":"inbox.js","line":224,"owner":"nFollowUp","operation":"openDialog","arguments":["'Create a follow-up'","'Link an accountable action to the original notification and source.'","`<div class=\"stack\">${input('title','Action title',event.title,'text','required maxlength=\"180\"')}${select('owner','Owner',REC_PEOPLE.map(p=>[p.id,p.name]),source?.ownerId||nActor(","'Create follow-up'","form=>{requireValue(nActor()===actor,'The acting user changed. Reopen the follow-up.');requireValue(nCanSee(event),'The notification is outside the current scope.');const v=values("]}
+{"file":"inbox.js","line":230,"owner":"nMentionDialog","operation":"audit","arguments":["'Added a local discussion mention'","source.id","nPerson(actor)"]}
+{"file":"inbox.js","line":230,"owner":"nMentionDialog","operation":"go","arguments":["'notification?id='+event.id"]}
+{"file":"inbox.js","line":230,"owner":"nMentionDialog","operation":"toast","arguments":["'Mention added to '+nPerson(v.recipient)+'’s preview inbox.'"]}
+{"file":"inbox.js","line":230,"owner":"nMentionDialog","operation":"openDialog","arguments":["'Mention a colleague'","'Create a source-linked discussion in the local preview inbox.'","`<div class=\"stack\">${select('source','Source record',sources.map(x=>[x.type+'::'+x.id,x.label]),defaultKey?defaultKey.type+'::'+defaultKey.id:sources[0].type+'::'+sources[0].id)}$","'Add mention'","form=>{requireValue(nActor()===actor,'The acting user changed. Reopen the mention.');const v=values(form),source=sources.find(x=>x.type+'::'+x.id===v.source);requireValue(source&&r"]}
+{"file":"inbox.js","line":237,"owner":"n-toggle-read","operation":"save","arguments":[]}
+{"file":"inbox.js","line":238,"owner":"n-mark-unread","operation":"save","arguments":[]}
+{"file":"inbox.js","line":238,"owner":"n-mark-unread","operation":"go","arguments":["'inbox'"]}
+{"file":"inbox.js","line":239,"owner":"n-archive","operation":"save","arguments":[]}
+{"file":"inbox.js","line":239,"owner":"n-archive","operation":"go","arguments":["'inbox'"]}
+{"file":"inbox.js","line":240,"owner":"n-ack","operation":"audit","arguments":["'Acknowledged notification: '+event.title","event.sourceId","nPerson(nActor())"]}
+{"file":"inbox.js","line":242,"owner":"n-unsnooze","operation":"save","arguments":[]}
+{"file":"inbox.js","line":243,"owner":"n-bulk","operation":"save","arguments":[]}
+{"file":"inbox.js","line":247,"owner":"n-resolve-thread","operation":"audit","arguments":["'Resolved local discussion'","root.sourceId","nPerson(actor)"]}
+{"file":"inbox.js","line":247,"owner":"n-resolve-thread","operation":"openDialog","arguments":["'Resolve this discussion?'","'The source record and its approval state are unchanged.'","area('outcome','Resolution summary','','required minlength=\"10\" maxlength=\"1000\"')","'Resolve discussion'","form=>{requireValue(nActor()===actor&&nCanSee(event),'The acting user or scope changed.');const message=values(form).outcome.trim();requireValue(message.length>=10,'Record the disc"]}
+{"file":"inbox.js","line":251,"owner":"","operation":"save","arguments":[]}
+{"file":"inbox.js","line":251,"state":"S.governance.actorId","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"inbox.js","line":267,"owner":"","operation":"audit","arguments":["'Updated personal notification preferences'","'notifications'","nPerson(nActor())"]}
+{"file":"inbox.js","line":267,"owner":"","operation":"toast","arguments":["'Preferences saved for future notifications. No email service is connected.'"]}
+{"file":"inbox.js","line":273,"owner":"","operation":"audit","arguments":["'Added a local discussion reply'","root.sourceId","nPerson(actor)"]}
+{"file":"inbox.js","line":273,"owner":"","operation":"toast","arguments":["'Reply saved to the local discussion.'"]}
+{"file":"inbox.js","line":275,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"insights.js","line":46,"state":"S.branchKri","owner":"ixInit","operator":"=","rhs":"ObjectExpression"}
+{"file":"insights.js","line":56,"state":"S.branchKri.returns[key]","owner":"ixInit","operator":"=","rhs":"Identifier"}
+{"file":"insights.js","line":60,"state":"S.insightCycle","owner":"ixInit","operator":"??=","rhs":"Literal"}
+{"file":"insights.js","line":60,"state":"S.insightView","owner":"ixInit","operator":"??=","rhs":"Literal"}
+{"file":"insights.js","line":60,"state":"S.savedInsightViews","owner":"ixInit","operator":"??=","rhs":"ArrayExpression"}
+{"file":"insights.js","line":60,"state":"S.reportPacks","owner":"ixInit","operator":"??=","rhs":"ArrayExpression"}
+{"file":"insights.js","line":131,"state":"S.insightView","owner":"reportsView","operator":"=","rhs":"Identifier"}
+{"file":"insights.js","line":165,"owner":"ixSubmitReturn","operation":"audit","arguments":["'Branch KRI return submitted'","r.id","r.owner"]}
+{"file":"insights.js","line":172,"owner":"ixReviewReturn","operation":"audit","arguments":["'Branch KRI review: '+v.decision","r.id","v.reviewer"]}
+{"file":"insights.js","line":174,"owner":"ixNewCycle","operation":"save","arguments":[]}
+{"file":"insights.js","line":174,"owner":"ixNewCycle","operation":"go","arguments":["'kri-cycle'"]}
+{"file":"insights.js","line":174,"state":"S.branchKri.draftCycle","owner":"ixNewCycle","operator":"=","rhs":"ObjectExpression"}
+{"file":"insights.js","line":210,"owner":"ixNewReport","operation":"save","arguments":[]}
+{"file":"insights.js","line":210,"owner":"ixNewReport","operation":"go","arguments":["'report-builder'"]}
+{"file":"insights.js","line":210,"state":"S.reportDraft","owner":"ixNewReport","operator":"=","rhs":"ObjectExpression"}
+{"file":"insights.js","line":220,"owner":"ix-start-return","operation":"save","arguments":[]}
+{"file":"insights.js","line":220,"owner":"ix-start-return","operation":"go","arguments":["ixReturnRoute(id)"]}
+{"file":"insights.js","line":220,"state":"S.branchKri.returns[id]","owner":"ix-start-return","operator":"=","rhs":"ObjectExpression"}
+{"file":"insights.js","line":221,"owner":"ix-return-sample","operation":"save","arguments":[]}
+{"file":"insights.js","line":221,"owner":"ix-return-sample","operation":"toast","arguments":["'Loaded clearly labelled synthetic example values.'"]}
+{"file":"insights.js","line":222,"owner":"ix-return-save","operation":"save","arguments":[]}
+{"file":"insights.js","line":222,"owner":"ix-return-save","operation":"toast","arguments":["'Working return saved locally. It is not included in accepted reporting.'"]}
+{"file":"insights.js","line":224,"owner":"ix-new-cycle","operation":"go","arguments":["'kri-cycle'"]}
+{"file":"insights.js","line":225,"owner":"ix-cycle-step","operation":"save","arguments":[]}
+{"file":"insights.js","line":226,"owner":"ix-create-cycle","operation":"audit","arguments":["'Created reporting cycle with frozen unit population'","id"]}
+{"file":"insights.js","line":226,"owner":"ix-create-cycle","operation":"go","arguments":["'kri-returns'"]}
+{"file":"insights.js","line":226,"state":"S.insightCycle","owner":"ix-create-cycle","operator":"=","rhs":"Identifier"}
+{"file":"insights.js","line":226,"state":"S.branchKri.draftCycle","owner":"ix-create-cycle","operator":"=","rhs":"Literal"}
+{"file":"insights.js","line":227,"owner":"ix-kri-branch","operation":"go","arguments":["'kri-returns'"]}
+{"file":"insights.js","line":230,"owner":"ix-save-view","operation":"save","arguments":[]}
+{"file":"insights.js","line":230,"owner":"ix-save-view","operation":"toast","arguments":["'Saved a live view, not a frozen report.'"]}
+{"file":"insights.js","line":230,"owner":"ix-save-view","operation":"openDialog","arguments":["'Save this live view'","'Scope and periods are remembered; numbers update with local records.'","input('name','View name',`${selectedScope()?orgNode(selectedScope()).name:'Bank'} · ${IX_VIEWS.find(v=>v[1]===S.insightView)?.[0]||'Insights'}`,'text','required maxlength=\"100\"')","'Save view'","form=>{const name=values(form).name.trim();requireValue(name.length>2,'Enter a useful view name.');S.savedInsightViews.unshift({id:uid('VIEW'),name,...config});save();toast('Saved "]}
+{"file":"insights.js","line":231,"owner":"ix-open-view","operation":"save","arguments":[]}
+{"file":"insights.js","line":231,"owner":"ix-open-view","operation":"go","arguments":["'reports?view='+v.view+'&period='+v.lossPeriod+(v.group?'&group='+encodeURIComponent(v.group):'')"]}
+{"file":"insights.js","line":231,"state":"S.scope","owner":"ix-open-view","operator":"=","rhs":"CallExpression"}
+{"file":"insights.js","line":231,"state":"S.lossPeriod","owner":"ix-open-view","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":231,"state":"S.insightCycle","owner":"ix-open-view","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":231,"state":"S.insightView","owner":"ix-open-view","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":232,"owner":"ix-new-report","operation":"go","arguments":["'report-builder'"]}
+{"file":"insights.js","line":233,"owner":"ix-report-step","operation":"save","arguments":[]}
+{"file":"insights.js","line":234,"owner":"ix-publish-report","operation":"audit","arguments":["'Published a frozen management report'","p.id"]}
+{"file":"insights.js","line":234,"owner":"ix-publish-report","operation":"go","arguments":["'report-pack?id='+p.id"]}
+{"file":"insights.js","line":234,"state":"S.reportDraft","owner":"ix-publish-report","operator":"=","rhs":"Literal"}
+{"file":"insights.js","line":235,"owner":"ix-export-pack","operation":"download","arguments":["'clearsight-'+p.id+'.json'","JSON.stringify(p,null,2)"]}
+{"file":"insights.js","line":240,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":242,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":242,"state":"S.branchKri.draftCycle[el.dataset.ixCycleDraft]","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":243,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":243,"state":"S.reportDraft[el.dataset.ixReportDraft]","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":246,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":246,"state":"S.insightCycle","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":247,"owner":"","operation":"go","arguments":["'reports?view=drivers&group='+encodeURIComponent(el.value)"]}
+{"file":"insights.js","line":248,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":248,"state":"S.branchKri.draftCycle[el.dataset.ixCycleDraft]","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":249,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":249,"state":"S.reportDraft[el.dataset.ixReportDraft]","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"insights.js","line":250,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":251,"owner":"","operation":"save","arguments":[]}
+{"file":"insights.js","line":252,"owner":"","operation":"save","arguments":[]}
+{"file":"interaction-core.js","line":84,"owner":"ui211DiscardPrompt","operation":"toast","arguments":["'Wait for the current operation to finish.'"]}
+{"file":"interaction-core.js","line":104,"owner":"ui211FormError","operation":"toast","arguments":["message"]}
+{"file":"interaction-core.js","line":139,"owner":"report","operation":"toast","arguments":["error.message||'This action could not be completed.'"]}
+{"file":"interaction-core.js","line":154,"owner":"","operation":"go","arguments":["href.slice(2)"]}
+{"file":"interaction-core.js","line":167,"owner":"ui211HashChange","operation":"toast","arguments":["'The current change is still saving. Stay on this page until it finishes.'"]}
+{"file":"interaction-core.js","line":168,"owner":"ui211HashChange","operation":"go","arguments":["intended.slice(2)"]}
+{"file":"interaction-core.js","line":168,"owner":"ui211HashChange","operation":"go","arguments":["document.body.dataset.start||'home'"]}
+{"file":"interaction-core.js","line":204,"owner":"searchDialog","operation":"openDialog","arguments":["'Find a workspace or record'","'Search names, record IDs and owners in the selected location.'","`<label class=\"ui211-search-input\"><span class=\"sr-only\">Search workspaces and scoped records</span>${icon('search')}<input id=\"global-query\" placeholder=\"Search by name, ID or own","''","null","'ui211-search'"]}
+{"file":"interaction-core.js","line":208,"owner":"","operation":"go","arguments":["href.slice(2)"]}
+{"file":"journeys.js","line":42,"state":"S.journeyDrafts","owner":"journeyInit","operator":"??=","rhs":"ObjectExpression"}
+{"file":"journeys.js","line":42,"state":"S.dpias","owner":"journeyInit","operator":"??=","rhs":"ArrayExpression"}
+{"file":"journeys.js","line":42,"state":"S.privacyCases","owner":"journeyInit","operator":"??=","rhs":"ArrayExpression"}
+{"file":"journeys.js","line":46,"state":"S.processing","owner":"journeyInit","operator":"=","rhs":"ArrayExpression"}
+{"file":"journeys.js","line":54,"state":"S.dpias","owner":"journeyInit","operator":"=","rhs":"ArrayExpression"}
+{"file":"journeys.js","line":56,"state":"S.privacyCases","owner":"journeyInit","operator":"=","rhs":"ArrayExpression"}
+{"file":"journeys.js","line":58,"owner":"journeyInit","operation":"save","arguments":[]}
+{"file":"journeys.js","line":58,"state":"S.privacyVersion","owner":"journeyInit","operator":"=","rhs":"Literal"}
+{"file":"journeys.js","line":90,"owner":"jStartActivity","operation":"go","arguments":["`activity-wizard?draft=${existing.id}&step=${startStep||existing.step||1}`"]}
+{"file":"journeys.js","line":91,"owner":"jStartActivity","operation":"save","arguments":[]}
+{"file":"journeys.js","line":91,"owner":"jStartActivity","operation":"go","arguments":["`activity-wizard?draft=${did}&step=${startStep}`"]}
+{"file":"journeys.js","line":91,"state":"S.journeyDrafts[did]","owner":"jStartActivity","operator":"=","rhs":"ObjectExpression"}
+{"file":"journeys.js","line":119,"owner":"jSubmitActivity","operation":"audit","arguments":["'Submitted ROPA record '+x.name","x.id","x.submittedBy"]}
+{"file":"journeys.js","line":119,"owner":"jSubmitActivity","operation":"go","arguments":["`activity?id=${x.id}&tab=review`"]}
+{"file":"journeys.js","line":119,"owner":"jSubmitActivity","operation":"toast","arguments":["'Submitted for independent review. No compliance conclusion or regulatory filing created.'"]}
+{"file":"journeys.js","line":124,"owner":"jActivityDecision","operation":"audit","arguments":["`ROPA ${x.id}: ${x.state}`","x.id","v.reviewer"]}
+{"file":"journeys.js","line":124,"owner":"jActivityDecision","operation":"go","arguments":["'activity?id='+x.id+'&tab=history'"]}
+{"file":"journeys.js","line":124,"owner":"jActivityDecision","operation":"toast","arguments":["x.state==='Active'?'Register revision published. DPIA and external obligations remain separate.':'Changes returned to the owner.'"]}
+{"file":"journeys.js","line":128,"owner":"jStartDpia","operation":"go","arguments":["`dpia-wizard?draft=${found.id}&step=${found.step||1}`"]}
+{"file":"journeys.js","line":129,"owner":"jStartDpia","operation":"save","arguments":[]}
+{"file":"journeys.js","line":129,"owner":"jStartDpia","operation":"go","arguments":["'dpia-wizard?draft='+id+'&step=1'"]}
+{"file":"journeys.js","line":129,"state":"S.journeyDrafts[id]","owner":"jStartDpia","operator":"=","rhs":"ObjectExpression"}
+{"file":"journeys.js","line":141,"owner":"jSubmitDpia","operation":"audit","arguments":["'Submitted DPIA '+x.name","x.activity","x.submittedBy"]}
+{"file":"journeys.js","line":141,"owner":"jSubmitDpia","operation":"go","arguments":["'dpia?id='+x.id+'&tab=decision'"]}
+{"file":"journeys.js","line":141,"owner":"jSubmitDpia","operation":"toast","arguments":["'DPIA submitted. Outstanding measures appear in the shared Work queue.'"]}
+{"file":"journeys.js","line":150,"owner":"jDpiaDecision","operation":"audit","arguments":["'DPIA '+x.id+': '+x.state","x.activity","v.reviewer"]}
+{"file":"journeys.js","line":150,"owner":"jDpiaDecision","operation":"go","arguments":["'dpia?id='+x.id+'&tab=history'"]}
+{"file":"journeys.js","line":150,"owner":"jDpiaDecision","operation":"toast","arguments":["'Decision recorded. No regulator filing or notification was sent.'"]}
+{"file":"journeys.js","line":151,"owner":"jNewCase","operation":"save","arguments":[]}
+{"file":"journeys.js","line":151,"owner":"jNewCase","operation":"go","arguments":["'case-intake?draft='+id+'&step=1'"]}
+{"file":"journeys.js","line":151,"state":"S.journeyDrafts[id]","owner":"jNewCase","operator":"=","rhs":"ObjectExpression"}
+{"file":"journeys.js","line":169,"owner":"jStartOperation","operation":"save","arguments":[]}
+{"file":"journeys.js","line":169,"owner":"jStartOperation","operation":"go","arguments":["`setup?draft=${id}&step=1`"]}
+{"file":"journeys.js","line":169,"state":"S.journeyDrafts[id]","owner":"jStartOperation","operator":"=","rhs":"ObjectExpression"}
+{"file":"journeys.js","line":201,"owner":"jSubmitOperation","operation":"audit","arguments":["'Completed '+d.kind+' setup'","id","x.owner||'Demo operator'"]}
+{"file":"journeys.js","line":201,"owner":"jSubmitOperation","operation":"go","arguments":["routeTo"]}
+{"file":"journeys.js","line":201,"owner":"jSubmitOperation","operation":"toast","arguments":["'Record created. Related assurance decisions remain separate.'"]}
+{"file":"journeys.js","line":215,"owner":"jShowError","operation":"toast","arguments":["message"]}
+{"file":"journeys.js","line":219,"owner":"jWizardGo","operation":"save","arguments":[]}
+{"file":"journeys.js","line":219,"owner":"jWizardGo","operation":"go","arguments":["current.name+'?draft='+d.id+'&step='+step"]}
+{"file":"journeys.js","line":220,"owner":"jSaveExit","operation":"save","arguments":[]}
+{"file":"journeys.js","line":220,"owner":"jSaveExit","operation":"go","arguments":["d.kind==='dpia'&&!d.recordId?'privacy?tab=dpias':destination"]}
+{"file":"journeys.js","line":220,"owner":"jSaveExit","operation":"toast","arguments":["'Working draft saved. Published records and live ratings are unchanged.'"]}
+{"file":"journeys.js","line":221,"owner":"jSubmitCase","operation":"audit","arguments":["'Opened '+x.type","x.activity","x.owner"]}
+{"file":"journeys.js","line":221,"owner":"jSubmitCase","operation":"go","arguments":["'privacy-case?id='+x.id"]}
+{"file":"journeys.js","line":224,"owner":"processing-detail","operation":"go","arguments":["'activity?id='+el.dataset.id"]}
+{"file":"journeys.js","line":228,"owner":"","operation":"save","arguments":[]}
+{"file":"journeys.js","line":229,"owner":"","operation":"save","arguments":[]}
+{"file":"journeys.js","line":230,"owner":"j-discard-draft","operation":"save","arguments":[]}
+{"file":"journeys.js","line":230,"owner":"j-discard-draft","operation":"openDialog","arguments":["'Discard this working draft?'","'Published records and submitted assessments will not change.'","'<p>The unsent working copy will be removed from this browser.</p>'","'Discard draft'","()=>{delete S.journeyDrafts[el.dataset.id];save();render();}"]}
+{"file":"journeys.js","line":231,"owner":"j-inspect-revision","operation":"go","arguments":["`activity-version?id=${el.dataset.id}&revision=${el.dataset.revision}`"]}
+{"file":"journeys.js","line":234,"owner":"risk-detail","operation":"go","arguments":["'risk?id='+el.dataset.id"]}
+{"file":"journeys.js","line":234,"owner":"loss-detail","operation":"go","arguments":["'loss?id='+el.dataset.id"]}
+{"file":"journeys.js","line":234,"owner":"control-detail","operation":"go","arguments":["'control?id='+el.dataset.id"]}
+{"file":"journeys.js","line":235,"owner":"evidence-detail","operation":"go","arguments":["'evidence-review?id='+el.dataset.id"]}
+{"file":"journeys.js","line":236,"owner":"program-requirement","operation":"go","arguments":["`requirement-review?id=${p.id}&target=${encodeURIComponent(t)}&requirement=${el.dataset.id}`"]}
+{"file":"journeys.js","line":238,"owner":"j-export-activity","operation":"download","arguments":["x.id+'-record.json'","JSON.stringify({synthetic:true,scope:clone(S.scope),record:clone(x)},null,2)"]}
+{"file":"journeys.js","line":240,"owner":"","operation":"save","arguments":[]}
+{"file":"journeys.js","line":241,"owner":"","operation":"save","arguments":[]}
+{"file":"journeys.js","line":245,"owner":"","operation":"save","arguments":[]}
+{"file":"journeys.js","line":247,"owner":"jEvidenceDecision","operation":"audit","arguments":["'Evidence '+x.id+': '+x.status","x.program||x.id","v.reviewer"]}
+{"file":"journeys.js","line":247,"owner":"jEvidenceDecision","operation":"toast","arguments":["'Evidence review recorded. Requirement conclusions did not change.'"]}
+{"file":"journeys.js","line":248,"owner":"jRequirementDecision","operation":"audit","arguments":["`${r.code}: ${v.decision} for ${targetName(t)}`","p.id","v.reviewer"]}
+{"file":"journeys.js","line":248,"owner":"jRequirementDecision","operation":"toast","arguments":["'Scoped requirement conclusion recorded.'"]}
+{"file":"journeys.js","line":249,"owner":"jCaseUpdate","operation":"audit","arguments":["'Privacy case '+c.id+': '+c.state","c.activity","c.owner"]}
+{"file":"journeys.js","line":249,"owner":"jCaseUpdate","operation":"go","arguments":["'privacy-case?id='+c.id+(c.state==='Awaiting review'?'&tab=decision':'')"]}
+{"file":"journeys.js","line":250,"owner":"jCaseDecision","operation":"audit","arguments":["'Privacy case '+c.id+': '+c.state","c.activity","v.reviewer"]}
+{"file":"journeys.js","line":250,"owner":"jCaseDecision","operation":"go","arguments":["'privacy-case?id='+c.id+'&tab=history'"]}
+{"file":"journeys.js","line":250,"owner":"jCaseDecision","operation":"toast","arguments":["'Case decision recorded. No external communication was sent.'"]}
+{"file":"loss-register.js","line":26,"state":"S.lossRegister","owner":"lossInit","operator":"=","rhs":"ObjectExpression"}
+{"file":"loss-register.js","line":31,"state":"S.lossRegister.drafts[id]","owner":"lossInit","operator":"=","rhs":"ObjectExpression"}
+{"file":"loss-register.js","line":32,"owner":"lossInit","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":42,"owner":"l29NewDraft","operation":"go","arguments":["'loss-intake?id='+existing.id"]}
+{"file":"loss-register.js","line":45,"owner":"l29NewDraft","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":45,"owner":"l29NewDraft","operation":"go","arguments":["'loss-intake?id='+d.id"]}
+{"file":"loss-register.js","line":45,"state":"S.lossRegister.drafts[d.id]","owner":"l29NewDraft","operator":"=","rhs":"Identifier"}
+{"file":"loss-register.js","line":48,"owner":"l29SaveDraft","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":68,"owner":"l29History","operation":"audit","arguments":["text","l.id","l29Actor().name"]}
+{"file":"loss-register.js","line":78,"owner":"l29SubmitDraft","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":78,"owner":"l29SubmitDraft","operation":"go","arguments":["'loss?id='+target.id"]}
+{"file":"loss-register.js","line":91,"owner":"l29Review","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":93,"owner":"l29AddReceipt","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":94,"owner":"l29ReviewReceipt","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":95,"owner":"l29RequestReversal","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":96,"owner":"l29ReviewReversal","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":97,"owner":"l29ClosureRequest","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":98,"owner":"l29ReviewClosure","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":99,"owner":"l29Reopen","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":143,"owner":"l29DialogError","operation":"toast","arguments":["err.message"]}
+{"file":"loss-register.js","line":144,"owner":"actions['new-loss']","operation":"toast","arguments":["err.message"]}
+{"file":"loss-register.js","line":146,"owner":"actions['l29-correct']","operation":"toast","arguments":["err.message"]}
+{"file":"loss-register.js","line":147,"owner":"actions['l29-export']","operation":"toast","arguments":["err.message"]}
+{"file":"loss-register.js","line":149,"owner":"actions['l29-discard']","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":149,"owner":"actions['l29-discard']","operation":"toast","arguments":["'Draft discarded.'"]}
+{"file":"loss-register.js","line":149,"owner":"actions['l29-discard']","operation":"openDialog","arguments":["'Discard saved loss draft'","'This removes only this unsubmitted draft.'","`<p>${e(d.data.title||'Untitled loss')}</p>`","'Discard draft'","()=>{l29Draft(d.id);delete S.lossRegister.drafts[d.id];save();render();toast('Draft discarded.');}"]}
+{"file":"loss-register.js","line":150,"owner":"actions['l29-review']","operation":"toast","arguments":["'Review decision recorded.'"]}
+{"file":"loss-register.js","line":150,"owner":"actions['l29-review']","operation":"openDialog","arguments":["'Review submitted loss'","'Confirm the classification, financial dates, amount, source and follow-up.'","`${select('decision','Decision',['Accept','Request changes'],'Accept')}${area('note','Review rationale','','required minlength=\"10\" maxlength=\"2000\"')}`","'Record decision'","form=>{const x=values(form);l29Review(id,x.decision,x.note,submission);render();toast('Review decision recorded.');}"]}
+{"file":"loss-register.js","line":151,"owner":"addRecovery","operation":"toast","arguments":["'Receipt submitted for independent verification.'"]}
+{"file":"loss-register.js","line":151,"owner":"addRecovery","operation":"openDialog","arguments":["'Record a received recovery'","'Amount remains pending until independently verified. Currency: '+l.currency","`<div class=\"stack\">${input('amount','Amount actually received','','text','required inputmode=\"decimal\"')}${input('date','Received date',S.asOf,'date',`required min=\"${l.date}\" max","'Submit receipt'","form=>{l29AddReceipt(id,values(form));render();toast('Receipt submitted for independent verification.');}"]}
+{"file":"loss-register.js","line":152,"owner":"actions['add-recovery']","operation":"toast","arguments":["err.message"]}
+{"file":"loss-register.js","line":153,"owner":"actions['l29-review-receipt']","operation":"toast","arguments":["'Receipt decision recorded.'"]}
+{"file":"loss-register.js","line":153,"owner":"actions['l29-review-receipt']","operation":"openDialog","arguments":["'Verify recovery receipt'","'Verify the source and received amount before changing the financial balance.'","`<div class=\"source-block\"><strong>${l29Money(r.amount,l.currency)} · ${date(r.date)}</strong><p>${e(r.sourceRef)}<br>${e(r.note)}</p>${l29EvidenceLinks(r.evidenceVersionIds||[],l.","'Record verification'","form=>{const x=values(form);l29ReviewReceipt(el.dataset.id,el.dataset.receipt,x.decision,x.note);render();toast('Receipt decision recorded.');}"]}
+{"file":"loss-register.js","line":154,"owner":"actions['l29-reverse']","operation":"toast","arguments":["'Reversal submitted for review.'"]}
+{"file":"loss-register.js","line":154,"owner":"actions['l29-reverse']","operation":"openDialog","arguments":["'Request receipt reversal'","'The original receipt stays in the ledger. Totals change after independent approval.'","`${input('date','Effective reversal date',S.asOf,'date',`required max=\"${S.asOf}\"`)}${area('reason','Reason and supporting reference','','required minlength=\"10\"')}`","'Submit reversal'","form=>{l29RequestReversal(el.dataset.id,el.dataset.receipt,values(form));render();toast('Reversal submitted for review.');}"]}
+{"file":"loss-register.js","line":155,"owner":"actions['l29-review-reverse']","operation":"toast","arguments":["'Reversal decision recorded.'"]}
+{"file":"loss-register.js","line":155,"owner":"actions['l29-review-reverse']","operation":"openDialog","arguments":["'Review recovery reversal'","'An approved reversal increases the unrecovered loss.'","`<div class=\"source-block\"><strong>${l29Money(r.amount,l.currency)} · ${e(r.sourceRef)}</strong><p>Effective ${date(r.reversal.date)} · ${e(r.reversal.reason)}</p></div>${select('d","'Record decision'","form=>{const x=values(form);l29ReviewReversal(el.dataset.id,el.dataset.receipt,x.decision,x.note,requestId);render();toast('Reversal decision recorded.');}"]}
+{"file":"loss-register.js","line":156,"owner":"actions['l29-close']","operation":"toast","arguments":["'Closure submitted for independent review.'"]}
+{"file":"loss-register.js","line":156,"owner":"actions['l29-close']","operation":"openDialog","arguments":["'Request loss closure'","'Unrecovered balance: '+l29Money(l.gross-lossVerifiedRecoveries(l),l.currency)","`${area('reason','Closure rationale',l.closureRequest?.reason||'','required minlength=\"10\"')}${area('residualReason','Treatment of the unrecovered amount · required if any remains'","'Submit closure request'","form=>{l29ClosureRequest(l.id,values(form));render();toast('Closure submitted for independent review.');}"]}
+{"file":"loss-register.js","line":157,"owner":"actions['l29-review-close']","operation":"toast","arguments":["'Closure decision recorded.'"]}
+{"file":"loss-register.js","line":157,"owner":"actions['l29-review-close']","operation":"openDialog","arguments":["'Review loss closure'","'Closure retains financial losses and any open corrective actions.'","`${select('decision','Decision',['Approve','Request changes'],'Approve')}${area('note','Review rationale','','required minlength=\"10\"')}`","'Record decision'","form=>{const l=S.losses.find(l=>l.id===el.dataset.id);requireValue(l?.closureRequest?.id===requestId,'The closure request changed. Open the latest request.');const x=values(form);l"]}
+{"file":"loss-register.js","line":158,"owner":"actions['l29-reopen']","operation":"toast","arguments":["'Loss reopened with a review receipt.'"]}
+{"file":"loss-register.js","line":158,"owner":"actions['l29-reopen']","operation":"openDialog","arguments":["'Reopen loss event'","'The previous closure decision remains in the event history.'","area('note','Reason for reopening','','required minlength=\"10\"')","'Reopen event'","form=>{l29Reopen(el.dataset.id,values(form).note);render();toast('Loss reopened with a review receipt.');}"]}
+{"file":"loss-register.js","line":159,"owner":"","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":159,"state":"S.governance.actorId","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"loss-register.js","line":160,"owner":"","operation":"go","arguments":["'losses?'+new URLSearchParams(x)"]}
+{"file":"loss-register.js","line":160,"owner":"","operation":"toast","arguments":["'Loss submitted. It enters accepted totals after review.'"]}
+{"file":"loss-register.js","line":160,"owner":"","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":160,"owner":"","operation":"toast","arguments":["'Loss draft saved.'"]}
+{"file":"loss-register.js","line":185,"owner":"l29StageImport","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":185,"owner":"l29StageImport","operation":"go","arguments":["'loss-import?id='+id"]}
+{"file":"loss-register.js","line":187,"owner":"l29MapImport","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":188,"owner":"l29ResolveImportDuplicate","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":189,"owner":"l29CommitImport","operation":"audit","arguments":["'Imported '+created.length+' loss drafts; '+b.excludedRows.length+' rows excluded. No financial losses booked.'","b.id","l29Actor().name"]}
+{"file":"loss-register.js","line":189,"owner":"l29CommitImport","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":189,"state":"S.lossRegister.drafts[draft.id]","owner":"l29CommitImport","operator":"=","rhs":"Identifier"}
+{"file":"loss-register.js","line":196,"owner":"actions['l29-import-distinct']","operation":"openDialog","arguments":["'Confirm a distinct loss event'","'Use this only when the repeated details represent a separate underlying transaction.'","`${input('reference','Unique transaction / journal reference',r.data.transactionReference,'text','required minlength=\"3\"')}${area('reason','Why is this a different event?',r.data.d","'Record distinction'","form=>{const x=values(form);l29ResolveImportDuplicate(b.id,r.row,x.reference,x.reason);render();}"]}
+{"file":"loss-register.js","line":197,"owner":"","operation":"toast","arguments":["'CSV loaded. Review the import to validate its rows.'"]}
+{"file":"loss-register.js","line":198,"owner":"","operation":"toast","arguments":["'Loss drafts created. Complete and submit each draft for review.'"]}
+{"file":"loss-register.js","line":202,"owner":"l29MigrateSetupDraft","operation":"save","arguments":[]}
+{"file":"loss-register.js","line":202,"state":"S.lossRegister.drafts[id]","owner":"l29MigrateSetupDraft","operator":"=","rhs":"Identifier"}
+{"file":"loss-register.js","line":204,"owner":"jSubmitOperation","operation":"go","arguments":["'loss-intake?id='+d.id"]}
+{"file":"loss-register.js","line":204,"owner":"jSubmitOperation","operation":"toast","arguments":["'Complete the source-aligned capture and independent review.'"]}
+{"file":"loss-reporting.js","line":102,"owner":"","operation":"save","arguments":[]}
+{"file":"loss-reporting.js","line":102,"owner":"","operation":"go","arguments":["'loss-insights?'+query.toString()"]}
+{"file":"loss-reporting.js","line":102,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"loss-reporting.js","line":102,"state":"S.lossReportPreferences","owner":"","operator":"=","rhs":"CallExpression"}
+{"file":"loss-reporting.js","line":103,"owner":"","operation":"save","arguments":[]}
+{"file":"loss-reporting.js","line":103,"owner":"","operation":"go","arguments":["'loss-insights?'+new URLSearchParams(c).toString()"]}
+{"file":"loss-reporting.js","line":103,"state":"S.lossReportPreferences","owner":"","operator":"=","rhs":"CallExpression"}
+{"file":"loss-reporting.js","line":108,"owner":"riskDetail","operation":"go","arguments":["'risk?id='+encodeURIComponent(id||'unavailable')"]}
+{"file":"loss-reporting.js","line":109,"owner":"lossDetail","operation":"go","arguments":["'loss?id='+encodeURIComponent(id||'unavailable')"]}
+{"file":"operations-interactions.js","line":71,"owner":"op211LossField","operation":"go","arguments":["route"]}
+{"file":"operations-interactions.js","line":172,"owner":"actions['op211-report-field']","operation":"save","arguments":[]}
+{"file":"operations-interactions.js","line":172,"owner":"actions['op211-report-field']","operation":"go","arguments":["ui211Route('report-builder',{focus:el.dataset.selector})"]}
+{"file":"premium-foundation.js","line":24,"state":"S.theme","owner":"pd213SetPreferences","operator":"=","rhs":"MemberExpression"}
+{"file":"premium-foundation.js","line":25,"state":"S.displayPreferences","owner":"pd213SetPreferences","operator":"=","rhs":"ObjectExpression"}
+{"file":"premium-foundation.js","line":27,"owner":"pd213SetPreferences","operation":"save","arguments":[]}
+{"file":"premium-foundation.js","line":36,"owner":"actions['pd213-display']","operation":"toast","arguments":["'Close the current dialog before changing display preferences.'"]}
+{"file":"premium-foundation.js","line":37,"owner":"actions['pd213-display']","operation":"openDialog","arguments":["'Display preferences'","'Adjust the workspace to the way you work.'","pd213PreferenceFields()","'Apply preferences'","form=>{\n  const data=new FormData(form);\n  pd213SetPreferences({theme:data.get('pfTheme'),density:data.get('pfDensity')});\n  toast(storageOK?'Display preferences saved.':'Display p"]}
+{"file":"premium-foundation.js","line":40,"owner":"actions['pd213-display']","operation":"toast","arguments":["storageOK?'Display preferences saved.':'Display preferences applied for this session.'"]}
+{"file":"premium-utilities.js","line":98,"owner":"searchDialog","operation":"toast","arguments":["'Wait for the current operation to finish before opening search.'"]}
+{"file":"privacy-interactions.js","line":85,"owner":"actions['pv211-run-check']","operation":"audit","arguments":["'Executed local check '+el.dataset.adapter","'Integrations'","recActor().name"]}
+{"file":"privacy-interactions.js","line":85,"owner":"actions['pv211-run-check']","operation":"toast","arguments":["'Source check recorded. Requirement decisions remain unchanged.'"]}
+{"file":"records.js","line":97,"owner":"recEvent","operation":"save","arguments":[]}
+{"file":"records.js","line":101,"owner":"recDecision","operation":"save","arguments":[]}
+{"file":"records.js","line":105,"state":"S.governance","owner":"recordsInit","operator":"??=","rhs":"ObjectExpression"}
+{"file":"role-experience.js","line":59,"state":"S.roleExperience","owner":"re212State","operator":"??=","rhs":"ObjectExpression"}
+{"file":"role-experience.js","line":59,"state":"S.roleExperience.lenses","owner":"re212State","operator":"??=","rhs":"ObjectExpression"}
+{"file":"role-experience.js","line":236,"owner":"actions['re212-lens']","operation":"save","arguments":[]}
+{"file":"role-experience.js","line":237,"owner":"","operation":"go","arguments":["'my-access?permission='+encodeURIComponent(v.permission)+'&scope='+encodeURIComponent(v.scope)"]}
+{"file":"role-experience.js","line":249,"owner":"taskDetail","operation":"openDialog","arguments":["item.title","'Action details · read-only'","`<dl class=\"re212-task-facts\"><dt>Owner</dt><dd>${e(item.owner)}</dd><dt>Deadline</dt><dd>${date(item.due)}</dd><dt>State</dt><dd>${e(item.status)}</dd><dt>Required outcome</dt><dd","''","null"]}
+{"file":"role-experience.js","line":253,"owner":"re212NewJourney","operation":"save","arguments":[]}
+{"file":"role-experience.js","line":255,"owner":"wf29StartControl","operation":"save","arguments":[]}
+{"file":"role-experience.js","line":332,"owner":"","operation":"toast","arguments":["result.reason"]}
+{"file":"scoped-analytics.js","line":35,"state":"S.scope","owner":"sa212ApplyRoute","operator":"=","rhs":"ConditionalExpression"}
+{"file":"scoped-analytics.js","line":37,"state":"S.insightCycle","owner":"sa212ApplyRoute","operator":"=","rhs":"CallExpression"}
+{"file":"scoped-analytics.js","line":191,"owner":"sa212DraftInputGuard","operation":"toast","arguments":["'Report editing requires an active reports.edit grant for the complete captured population.'"]}
+{"file":"scoped-analytics.js","line":209,"owner":"actions['ix-save-view']","operation":"save","arguments":[]}
+{"file":"scoped-analytics.js","line":209,"owner":"actions['ix-save-view']","operation":"toast","arguments":["'Saved the complete reporting context.'"]}
+{"file":"scoped-analytics.js","line":209,"owner":"actions['ix-save-view']","operation":"openDialog","arguments":["'Save this reporting view'","'Location, reporting dates, currency, filters and perspective will be retained.'","input('name','View name',(selectedScope()?orgNode(selectedScope()).name:'Organization')+' · '+(BR_VIEWS.find(v=>v[1]===view)?.[0]||'Insights'),'text','required maxlength=\"100\"')","'Save view'","form=>{sa212Need('reports.view',sa212Id(config.scope));const name=values(form).name.trim();requireValue(name.length>2,'Enter a useful view name.');S.savedInsightViews.unshift({id:u"]}
+{"file":"scoped-analytics.js","line":211,"owner":"actions['ix-open-view']","operation":"save","arguments":[]}
+{"file":"scoped-analytics.js","line":211,"owner":"actions['ix-open-view']","operation":"go","arguments":["raw"]}
+{"file":"scoped-analytics.js","line":211,"state":"S.scope","owner":"actions['ix-open-view']","operator":"=","rhs":"CallExpression"}
+{"file":"scoped-analytics.js","line":211,"state":"S.lossPeriod","owner":"actions['ix-open-view']","operator":"=","rhs":"CallExpression"}
+{"file":"scoped-analytics.js","line":211,"state":"S.insightCycle","owner":"actions['ix-open-view']","operator":"=","rhs":"MemberExpression"}
+{"file":"scoped-analytics.js","line":211,"state":"S.insightView","owner":"actions['ix-open-view']","operator":"=","rhs":"MemberExpression"}
+{"file":"scoped-analytics.js","line":285,"owner":"actions['sa215-reset-filters']","operation":"save","arguments":[]}
+{"file":"scoped-analytics.js","line":285,"state":"S.lossReportPreferences","owner":"actions['sa215-reset-filters']","operator":"=","rhs":"CallExpression"}
+{"file":"scoped-analytics.js","line":287,"owner":"actions['sa215-reset-filters']","operation":"go","arguments":["sa212CurrentRoute(patch)"]}
+{"file":"scoped-analytics.js","line":294,"owner":"sa215GuardGrouping","operation":"toast","arguments":["'Apply the changed filters or revert your edits before changing the grouping.'"]}
+{"file":"usability.js","line":74,"owner":"uxNewAction","operation":"openDialog","arguments":["proposal?'Review proposed action':'Create action'","'Confirm the accountable location, owner and due date before saving.'","`<div class=\"stack\">${input('title','Action title',proposal?.title||'','text','required maxlength=\"200\"')}\n      ${select('owner','Accountable owner',CS_SEED.people,proposal?.owner","'Create action'","form=>{\n      const x=values(form),title=x.title.trim();requireValue(title.length>=3,'Enter an action title of at least three characters.');\n      requireValue(recUserId(x.owner),'"]}
+{"file":"usability.js","line":91,"owner":"uxNewAction","operation":"audit","arguments":["'Created action '+z.title","z.ref","recActor().name"]}
+{"file":"usability.js","line":91,"owner":"uxNewAction","operation":"toast","arguments":["'Action created for '+orgName(x.scope)+'.'"]}
+{"file":"usability.js","line":95,"owner":"uxShowError","operation":"toast","arguments":["message"]}
+{"file":"vendor-onboarding.js","line":19,"state":"S.vendorOnboarding","owner":"voInit","operator":"??=","rhs":"ObjectExpression"}
+{"file":"vendor-onboarding.js","line":26,"owner":"voLog","operation":"audit","arguments":["message","d.engagementId","recActor().name"]}
+{"file":"vendor-onboarding.js","line":38,"owner":"voStart","operation":"go","arguments":["voRoute(existing.id)"]}
+{"file":"vendor-onboarding.js","line":40,"owner":"voStart","operation":"go","arguments":["'vendor-intake?id='+draft.id"]}
+{"file":"vendor-onboarding.js","line":43,"owner":"voStart","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":43,"owner":"voStart","operation":"go","arguments":["'vendor-intake?id='+d.id"]}
+{"file":"vendor-onboarding.js","line":49,"owner":"voSaveDraft","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":70,"owner":"voSubmit","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":70,"owner":"voSubmit","operation":"go","arguments":["voRoute(d.id)"]}
+{"file":"vendor-onboarding.js","line":72,"owner":"voCorrect","operation":"go","arguments":["'vendor-intake?id='+found.id"]}
+{"file":"vendor-onboarding.js","line":72,"owner":"voCorrect","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":72,"owner":"voCorrect","operation":"go","arguments":["'vendor-intake?id='+draft.id"]}
+{"file":"vendor-onboarding.js","line":82,"owner":"voLaunchDiligence","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":90,"owner":"voDecide","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":115,"owner":"voLinkDocument","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":118,"owner":"voStartDocumentApproval","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":118,"owner":"voStartDocumentApproval","operation":"go","arguments":["'approval?id='+existing.id"]}
+{"file":"vendor-onboarding.js","line":120,"owner":"voStartDocumentApproval","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":123,"owner":"approvalSend","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":136,"owner":"wf29SubmitVendor","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":168,"owner":"voDocumentDialog","operation":"toast","arguments":["'Source linked. The checklist shows its exact review and validity.'"]}
+{"file":"vendor-onboarding.js","line":168,"owner":"voDocumentDialog","operation":"openDialog","arguments":["'Supply '+item.title","'Select a source in Documents. A linked file is not ready until its exact version has an independent approval.'","`<div class=\"stack\">${select('documentVersionId','Source document version',[['','Choose a current document'],...versions.map(v=>[v.id,recRead('document',v.documentId).title+' · v'+","'Link source document'","form=>{voLinkDocument(id,itemId,values(form));render();toast('Source linked. The checklist shows its exact review and validity.');}"]}
+{"file":"vendor-onboarding.js","line":170,"owner":"voActivationEntry","operation":"go","arguments":["voRoute(d.id)"]}
+{"file":"vendor-onboarding.js","line":171,"owner":"voMigrateLegacy","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":171,"state":"S.vendorOnboarding.drafts[id]","owner":"voMigrateLegacy","operator":"=","rhs":"Identifier"}
+{"file":"vendor-onboarding.js","line":174,"owner":"vendorPortal","operation":"go","arguments":["'vendor-requests?id='+t.id"]}
+{"file":"vendor-onboarding.js","line":179,"owner":"jSubmitOperation","operation":"go","arguments":["'vendor-intake?id='+d.id"]}
+{"file":"vendor-onboarding.js","line":181,"owner":"window.CS_JOURNEYS.setup","operation":"go","arguments":["'vendor-intake?id='+d.id"]}
+{"file":"vendor-onboarding.js","line":189,"owner":"wf29StartVendor","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":194,"owner":"voError","operation":"toast","arguments":["error.message"]}
+{"file":"vendor-onboarding.js","line":202,"owner":"vo-use-supplier","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":203,"owner":"vo-discard","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":203,"owner":"vo-discard","operation":"openDialog","arguments":["'Discard onboarding draft'","'Submitted dossiers and existing supplier records stay available.'","`<p>${e(d.values.service||'Untitled service')}</p>`","'Discard draft'","()=>{voDraft(d.id);delete voInit().drafts[d.id];save();render();}"]}
+{"file":"vendor-onboarding.js","line":204,"owner":"vo-review","operation":"toast","arguments":["'Onboarding review recorded.'"]}
+{"file":"vendor-onboarding.js","line":204,"owner":"vo-review","operation":"openDialog","arguments":["owner?'Confirm the business scope':'Review the onboarding diligence plan'","owner?'This owner confirmation is followed by an independent risk review.':'Approval launches the exact named assignments and requested documents.'","`<div class=\"stack\">${select('decision','Decision',owner?['Confirm scope','Request changes']:['Approve diligence plan','Request changes'],'Request changes')}${area('note','Review r","'Record decision'","form=>{const x=values(form);voDecide(d.id,x.decision,x.note,revision);render();toast('Onboarding review recorded.');}"]}
+{"file":"vendor-onboarding.js","line":210,"owner":"actions['vendor-assess']","operation":"go","arguments":["voRoute(d.id)+'&tab=assessments'"]}
+{"file":"vendor-onboarding.js","line":212,"owner":"","operation":"save","arguments":[]}
+{"file":"vendor-onboarding.js","line":212,"state":"S.governance.actorId","owner":"","operator":"=","rhs":"MemberExpression"}
+{"file":"vendor-onboarding.js","line":213,"owner":"","operation":"go","arguments":["'vendors?tab=onboarding'"]}
+{"file":"vendor-onboarding.js","line":213,"owner":"","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":8,"state":"S.workflowCompletion","owner":"wf29Init","operator":"??=","rhs":"ObjectExpression"}
+{"file":"workflow-completion.js","line":12,"owner":"wf29Log","operation":"audit","arguments":["message","id","entry.actor"]}
+{"file":"workflow-completion.js","line":32,"owner":"wf29StartControl","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":32,"owner":"wf29StartControl","operation":"go","arguments":["'control-editor?id='+id"]}
+{"file":"workflow-completion.js","line":39,"owner":"wf29SaveControl","operation":"go","arguments":["'control?id='+next.id"]}
+{"file":"workflow-completion.js","line":39,"owner":"wf29SaveControl","operation":"toast","arguments":["'Control saved. Test it before changing its effectiveness conclusion.'"]}
+{"file":"workflow-completion.js","line":42,"owner":"wf29StartTest","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":42,"owner":"wf29StartTest","operation":"go","arguments":["'control-test?id='+id"]}
+{"file":"workflow-completion.js","line":49,"owner":"wf29SubmitTest","operation":"go","arguments":["`control-test?id=${id}&test=${t.id}`"]}
+{"file":"workflow-completion.js","line":50,"owner":"wf29TestDecision","operation":"toast","arguments":["'Test decision recorded. Risk and compliance conclusions remain separate.'"]}
+{"file":"workflow-completion.js","line":55,"owner":"wf29SaveRcsaDraft","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":58,"owner":"rcsaSubmit","operation":"toast","arguments":["'Proposal submitted. The accepted residual rating is unchanged.'"]}
+{"file":"workflow-completion.js","line":59,"owner":"","operation":"toast","arguments":["v.status==='Approved'?'The independently approved residual rating is now effective.':'Challenge recorded. Resume the first-line draft to respond.'"]}
+{"file":"workflow-completion.js","line":63,"owner":"wf29StartVendor","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":63,"owner":"wf29StartVendor","operation":"go","arguments":["'vendor-review?id='+id"]}
+{"file":"workflow-completion.js","line":69,"owner":"wf29SubmitVendor","operation":"go","arguments":["`vendor-review?id=${id}&review=${request.id}`"]}
+{"file":"workflow-completion.js","line":70,"owner":"wf29VendorDecision","operation":"toast","arguments":["'Service review decision recorded.'"]}
+{"file":"workflow-completion.js","line":71,"owner":"wf29StartRiskEdit","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":71,"owner":"wf29StartRiskEdit","operation":"go","arguments":["'risk-edit?id='+id"]}
+{"file":"workflow-completion.js","line":74,"owner":"wf29SaveRisk","operation":"go","arguments":["'risk?id='+id"]}
+{"file":"workflow-completion.js","line":74,"owner":"wf29SaveRisk","operation":"toast","arguments":["'Risk context saved. Approved ratings did not change.'"]}
+{"file":"workflow-completion.js","line":96,"owner":"wf29Safe","operation":"toast","arguments":["err.message"]}
+{"file":"workflow-completion.js","line":100,"owner":"wf29-test-correct","operation":"go","arguments":["'control-test?id='+c.id+'&test='+replacement.id"]}
+{"file":"workflow-completion.js","line":100,"owner":"wf29-test-correct","operation":"go","arguments":["'control-test?id='+c.id"]}
+{"file":"workflow-completion.js","line":100,"owner":"wf29-test-correct","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":100,"owner":"wf29-test-correct","operation":"go","arguments":["'control-test?id='+c.id"]}
+{"file":"workflow-completion.js","line":101,"owner":"wf29-save-exit","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":101,"owner":"wf29-save-exit","operation":"go","arguments":["el.dataset.route"]}
+{"file":"workflow-completion.js","line":101,"owner":"wf29-save-exit","operation":"toast","arguments":["'Draft saved. Resume from the source workspace.'"]}
+{"file":"workflow-completion.js","line":102,"owner":"wf29-discard","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":102,"owner":"wf29-discard","operation":"go","arguments":["el.dataset.route"]}
+{"file":"workflow-completion.js","line":103,"owner":"wf29-rcsa-exit","operation":"go","arguments":["'rcsa'"]}
+{"file":"workflow-completion.js","line":103,"owner":"wf29-rcsa-exit","operation":"toast","arguments":["'Assessment draft saved. Open the same cycle and risk to resume.'"]}
+{"file":"workflow-completion.js","line":106,"owner":"wf29-vendor-correct","operation":"go","arguments":["'vendor-review?id='+t.id+'&review='+replacement.id"]}
+{"file":"workflow-completion.js","line":106,"owner":"wf29-vendor-correct","operation":"go","arguments":["'vendor-review?id='+t.id"]}
+{"file":"workflow-completion.js","line":106,"owner":"wf29-vendor-correct","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":106,"owner":"wf29-vendor-correct","operation":"go","arguments":["'vendor-review?id='+t.id"]}
+{"file":"workflow-completion.js","line":109,"owner":"","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":109,"owner":"","operation":"toast","arguments":["err.message"]}
+{"file":"workflow-completion.js","line":110,"owner":"","operation":"save","arguments":[]}
+{"file":"workflow-completion.js","line":110,"owner":"","operation":"save","arguments":[]}

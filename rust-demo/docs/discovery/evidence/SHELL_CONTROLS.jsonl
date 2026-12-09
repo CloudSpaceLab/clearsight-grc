@@ -1,0 +1,101 @@
+{"tag":"a","label":"Skip to main content","attributes":{"href":"#main-content"}}
+{"tag":"button","attributes":{"data-action":"menu-close","aria-label":"Close navigation"}}
+{"tag":"nav"}
+{"tag":"a","label":"My workspace","attributes":{"href":"#/my-workspace","aria-current":"page"}}
+{"tag":"a","label":"Scope dashboard","attributes":{"href":"#/home"}}
+{"tag":"a","label":"Inbox4","attributes":{"href":"#/inbox"}}
+{"tag":"a","label":"Work & approvals5","attributes":{"href":"#/work"}}
+{"tag":"a","label":"Programs","attributes":{"href":"#/programs"}}
+{"tag":"a","label":"Forms & assessments","attributes":{"href":"#/forms"}}
+{"tag":"a","label":"Vendors","attributes":{"href":"#/vendors"}}
+{"tag":"a","label":"Risk & losses","attributes":{"href":"#/risks"}}
+{"tag":"a","label":"Privacy","attributes":{"href":"#/privacy"}}
+{"tag":"a","label":"Documents","attributes":{"href":"#/documents"}}
+{"tag":"a","label":"Reports & insights","attributes":{"href":"#/reports"}}
+{"tag":"a","label":"Framework library","attributes":{"href":"#/frameworks"}}
+{"tag":"a","label":"My access","attributes":{"href":"#/my-access"}}
+{"tag":"a","label":"Settings","attributes":{"href":"#/settings"}}
+{"tag":"button","attributes":{"type":"button","data-action":"menu","aria-label":"Open navigation"}}
+{"tag":"a","label":"ClearSightGOVERNANCE · RISK · COMPLIANCE","attributes":{"href":"#/my-workspace"}}
+{"tag":"label","label":"Branch","attributes":{"for":"scope-branch"}}
+{"tag":"select","attributes":{"id":"scope-branch","aria-label":"Branch scope","data-org-scope":"branch"}}
+{"tag":"option","label":"All branches","attributes":{"value":"","selected":null}}
+{"tag":"option","label":"Head Office","attributes":{"value":"B-HO"}}
+{"tag":"option","label":"Ikeja","attributes":{"value":"B-IK"}}
+{"tag":"option","label":"Enugu","attributes":{"value":"B-EN"}}
+{"tag":"label","label":"Department","attributes":{"for":"scope-department"}}
+{"tag":"select","attributes":{"id":"scope-department","aria-label":"Department scope","data-org-scope":"department"}}
+{"tag":"option","label":"All departments","attributes":{"value":"","selected":null}}
+{"tag":"option","label":"Technology · Head Office","attributes":{"value":"D-HO-TECH"}}
+{"tag":"option","label":"Operations · Head Office","attributes":{"value":"D-HO-OPS"}}
+{"tag":"option","label":"Risk & Compliance · Head Office","attributes":{"value":"D-HO-RISK"}}
+{"tag":"option","label":"Operations · Ikeja","attributes":{"value":"D-IK-OPS"}}
+{"tag":"option","label":"Retail Banking · Ikeja","attributes":{"value":"D-IK-RETAIL"}}
+{"tag":"option","label":"Operations · Enugu","attributes":{"value":"D-EN-OPS"}}
+{"tag":"option","label":"Retail Banking · Enugu","attributes":{"value":"D-EN-RETAIL"}}
+{"tag":"label","label":"Unit","attributes":{"for":"scope-unit"}}
+{"tag":"select","attributes":{"id":"scope-unit","aria-label":"Unit scope","data-org-scope":"unit"}}
+{"tag":"option","label":"All units","attributes":{"value":"","selected":null}}
+{"tag":"option","label":"Infrastructure · Head Office / Technology","attributes":{"value":"U-HO-INFRA"}}
+{"tag":"option","label":"Information Security · Head Office / Technology","attributes":{"value":"U-HO-SEC"}}
+{"tag":"option","label":"Payments · Head Office / Operations","attributes":{"value":"U-HO-PAY"}}
+{"tag":"option","label":"Vendor Management · Head Office / Operations","attributes":{"value":"U-HO-VENDOR"}}
+{"tag":"option","label":"Compliance · Head Office / Risk & Compliance","attributes":{"value":"U-HO-COMP"}}
+{"tag":"option","label":"Payments · Ikeja / Operations","attributes":{"value":"U-IK-PAY"}}
+{"tag":"option","label":"Customer Services · Ikeja / Retail Banking","attributes":{"value":"U-IK-CUSTOMER"}}
+{"tag":"option","label":"Reconciliation · Enugu / Operations","attributes":{"value":"U-EN-REC"}}
+{"tag":"option","label":"Customer Services · Enugu / Retail Banking","attributes":{"value":"U-EN-CUSTOMER"}}
+{"tag":"button","label":"Search ClearSight⌘ K","attributes":{"data-action":"search","aria-label":"Search available workspaces and records"}}
+{"tag":"button","attributes":{"type":"button","data-action":"theme","aria-label":"Toggle light or dark theme"}}
+{"tag":"a","label":"INIfeoma NwosuWorking identity · local demo","attributes":{"href":"#/my-access","title":"Inspect access for Ifeoma Nwosu"}}
+{"tag":"a","label":"My workspace","attributes":{"href":"#/my-workspace"}}
+{"tag":"a","label":"Scope dashboard","attributes":{"href":"#/home","aria-current":"page"}}
+{"tag":"a","label":"Framework library","attributes":{"href":"#/frameworks","aria-current":"page"}}
+{"tag":"a","label":"Programs","attributes":{"href":"#/programs","aria-current":"page"}}
+{"tag":"a","label":"Forms & assessments","attributes":{"href":"#/forms","aria-current":"page"}}
+{"tag":"a","label":"Vendors","attributes":{"href":"#/vendors","aria-current":"page"}}
+{"tag":"a","label":"Risk & losses","attributes":{"href":"#/risks","aria-current":"page"}}
+{"tag":"a","label":"Documents","attributes":{"href":"#/documents","aria-current":"page"}}
+{"tag":"a","label":"Privacy","attributes":{"href":"#/privacy","aria-current":"page"}}
+{"tag":"a","label":"Work & approvals5","attributes":{"href":"#/work","aria-current":"page"}}
+{"tag":"a","label":"Reports & insights","attributes":{"href":"#/reports","aria-current":"page"}}
+{"tag":"a","label":"Inbox2","attributes":{"href":"#/inbox"}}
+{"tag":"a","label":"Work & approvals1","attributes":{"href":"#/work"}}
+{"tag":"a","label":"Roles & access","attributes":{"href":"#/roles"}}
+{"tag":"a","label":"Escalation matrix","attributes":{"href":"#/escalation-matrix"}}
+{"tag":"a","label":"SASarah AdamsWorking identity · local demo","attributes":{"href":"#/my-access","title":"Inspect access for Sarah Adams"}}
+{"tag":"a","label":"Inbox1","attributes":{"href":"#/inbox"}}
+{"tag":"a","label":"Work & approvals0","attributes":{"href":"#/work"}}
+{"tag":"a","label":"DMDaniel MensahWorking identity · local demo","attributes":{"href":"#/my-access","title":"Inspect access for Daniel Mensah"}}
+{"tag":"a","label":"Inbox4","attributes":{"href":"#/inbox","aria-current":"page"}}
+{"tag":"a","label":"Inbox0","attributes":{"href":"#/inbox"}}
+{"tag":"option","label":"All branches","attributes":{"value":""}}
+{"tag":"option","label":"Ikeja","attributes":{"value":"B-IK","selected":null}}
+{"tag":"button","attributes":{"type":"button","data-action":"cx-clear-scope","data-id":"branch","aria-label":"Clear branch scope"}}
+{"tag":"option","label":"Operations","attributes":{"value":"D-IK-OPS"}}
+{"tag":"option","label":"Retail Banking","attributes":{"value":"D-IK-RETAIL"}}
+{"tag":"option","label":"Payments","attributes":{"value":"U-IK-PAY"}}
+{"tag":"option","label":"Customer Services","attributes":{"value":"U-IK-CUSTOMER"}}
+{"tag":"button","label":"Clear all","attributes":{"type":"button","data-action":"cx-reset-scope"}}
+{"tag":"a","label":"COChidi OkaforWorking identity · local demo","attributes":{"href":"#/my-access","title":"Inspect access for Chidi Okafor"}}
+{"tag":"option","label":"All departments","attributes":{"value":""}}
+{"tag":"option","label":"Operations","attributes":{"value":"D-IK-OPS","selected":null}}
+{"tag":"button","attributes":{"type":"button","data-action":"cx-clear-scope","data-id":"department","aria-label":"Clear department scope"}}
+{"tag":"option","label":"All units","attributes":{"value":""}}
+{"tag":"option","label":"Payments","attributes":{"value":"U-IK-PAY","selected":null}}
+{"tag":"button","attributes":{"type":"button","data-action":"cx-clear-scope","data-id":"unit","aria-label":"Clear unit scope"}}
+{"tag":"a","label":"Inbox5","attributes":{"href":"#/inbox"}}
+{"tag":"a","label":"Work & approvals2","attributes":{"href":"#/work","aria-current":"page"}}
+{"tag":"a","label":"Inbox5","attributes":{"href":"#/inbox","aria-current":"page"}}
+{"tag":"a","label":"Work & approvals2","attributes":{"href":"#/work"}}
+{"tag":"option","label":"Head Office","attributes":{"value":"B-HO","selected":null}}
+{"tag":"option","label":"Technology","attributes":{"value":"D-HO-TECH"}}
+{"tag":"option","label":"Operations","attributes":{"value":"D-HO-OPS"}}
+{"tag":"option","label":"Risk & Compliance","attributes":{"value":"D-HO-RISK"}}
+{"tag":"option","label":"Infrastructure","attributes":{"value":"U-HO-INFRA"}}
+{"tag":"option","label":"Information Security","attributes":{"value":"U-HO-SEC"}}
+{"tag":"option","label":"Payments","attributes":{"value":"U-HO-PAY"}}
+{"tag":"option","label":"Vendor Management","attributes":{"value":"U-HO-VENDOR"}}
+{"tag":"option","label":"Compliance","attributes":{"value":"U-HO-COMP"}}
+{"tag":"a","label":"Inbox17","attributes":{"href":"#/inbox"}}
+{"tag":"a","label":"ABAmina BelloWorking identity · local demo","attributes":{"href":"#/my-access","title":"Inspect access for Amina Bello"}}

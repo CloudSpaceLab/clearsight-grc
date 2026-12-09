@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClearSight · Sign in</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/premium-foundation.css">
+  <link rel="stylesheet" href="/assets/workspace-live.css">
+  <script type="module" src="/assets/workspace-live.mjs"></script>
+</head>
+<body>
+  <header class="preview-chrome">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+      <div><strong>ClearSight</strong><small>GOVERNANCE · RISK · COMPLIANCE</small></div>
+    </div>
+  </header>
+  <main class="preview-shell">
+    <section class="panel account-panel" aria-labelledby="heading">
+      <h1 id="heading">Sign in</h1>
+      <p>Sign in to your ClearSight workspace.</p>
+      <form id="login-form" method="post">
+        <label class="account-field">Work email
+          <input name="email" type="email" autocomplete="username" maxlength="254" required>
+        </label>
+        <label class="account-field">Password
+          <input name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+        </label>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+      <p id="status" role="alert" class="notice" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
