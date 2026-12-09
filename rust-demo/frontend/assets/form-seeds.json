@@ -632,7 +632,7 @@
         "label": "Independent assurance report reference",
         "type": "evidence",
         "required": true,
-        "help": "Reference a controlled evidence record; demo stores metadata only.",
+        "help": "Reference a controlled evidence record. Only metadata is stored.",
         "mode": "human",
         "options": [
           "Effective",

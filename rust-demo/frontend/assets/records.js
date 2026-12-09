@@ -97,7 +97,7 @@ function recEvent(kind,ref,message,actor=recActor().id,detail={}){
   S.governance.events.push(item);save();return item;
 }
 function recDecision(type,id,actorName,decision,note,snapshot,sourceVersion=''){
-  const receipt={id:uid('DEC'),subject:{type,id},actorId:recUserId(actorName),actorName,decision,note,at:new Date().toISOString(),sourceVersion,snapshotHash:recHashText(recStable(snapshot)),snapshot:clone(snapshot),method:'Internal review · demo identity'};
+  const receipt={id:uid('DEC'),subject:{type,id},actorId:recUserId(actorName),actorName,decision,note,at:new Date().toISOString(),sourceVersion,snapshotHash:recHashText(recStable(snapshot)),snapshot:clone(snapshot),method:'Internal review · selected identity'};
   S.governance.receipts.push(receipt);save();return receipt;
 }
 function recordsInit(){
@@ -108,7 +108,7 @@ function recordsInit(){
     for(const ev of S.evidence.filter(ev=>!ev.documentVersionId)){
       const id='DOC-'+ev.id,vid=id+'-V1';
       g.documents.push({id,title:ev.name,folderId:ev.target?.startsWith('ENG')?'F-VENDORS':'F-COMPLIANCE',classification:'Internal',orgScopeId:ev.orgScopeId||'',scopeMode:ev.orgScopeId?'scoped':'shared',ownerId:recUserId(ev.owner),currentVersionId:vid,archived:false,createdAt:'2026-11-01T09:00:00Z'});
-      g.versions.push({id:vid,documentId:id,number:1,fileName:ev.name,mime:'',size:ev.size||0,sha256:null,storage:'reference',uploadedBy:recUserId(ev.owner),createdAt:ev.observed+'T09:00:00Z',note:'Earlier demo evidence reference; original file was not supplied.'});
+      g.versions.push({id:vid,documentId:id,number:1,fileName:ev.name,mime:'',size:ev.size||0,sha256:null,storage:'reference',uploadedBy:recUserId(ev.owner),createdAt:ev.observed+'T09:00:00Z',note:'Earlier evidence reference. The original file is unavailable.'});
       ev.documentVersionId=vid;
       g.links.push({id:'LINK-'+ev.id,documentVersionId:vid,subject:{type:'evidence',id:ev.id},anchor:ev.question,createdBy:recUserId(ev.owner),createdAt:ev.observed+'T09:00:00Z'});
       if(ev.program)g.links.push({id:'LINK-P-'+ev.id,documentVersionId:vid,subject:{type:'program',id:ev.program},anchor:ev.question,createdBy:recUserId(ev.owner),createdAt:ev.observed+'T09:00:00Z'});

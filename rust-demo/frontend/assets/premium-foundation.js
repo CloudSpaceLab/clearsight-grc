@@ -62,7 +62,7 @@ shell=function(){
 const pd213PriorSettings=settingsView;
 settingsView=function(){
  const html=pd213PriorSettings();
- if(current.params.get('tab')&&!['demo'].includes(current.params.get('tab')))return html;
+ if(current.params.get('tab')&&!['workspace','demo'].includes(current.params.get('tab')))return html;
  const value=pd213Preferences();
  return html+`<section class="panel pd213-settings" aria-labelledby="pd213-settings-title"><div><span class="eyebrow">Your workspace</span><h2 id="pd213-settings-title">Display preferences</h2><p data-pd213-summary>${pd213Summary(value)}</p></div>${btn('Adjust display','pd213-display','aria-haspopup="dialog"')}</section>`;
 };
