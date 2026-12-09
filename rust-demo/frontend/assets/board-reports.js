@@ -133,7 +133,7 @@ function brDetailView(){const d=ixDetailData(),totals=scopeTotals(d.losses),x=re
  const base=brPriorDetailView();const markers=['<section class="metrics','<div class="metrics'];const idx=markers.map(m=>base.indexOf(m)).find(i=>i>=0)??-1;return idx>=0?base.slice(0,idx)+insight+base.slice(idx):base+insight;
 }
 
-function brEnsureDraft(){const d=S.reportDraft;if(!d)return null;d.decisions??=[];d.meetingDate??=addDays(d.snapshot.asOf,7);d.preparedBy??=typeof recActor==='function'?recActor().name:'Demo operator';d.coverageAcknowledged??=false;return d;}
+function brEnsureDraft(){const d=S.reportDraft;if(!d)return null;d.decisions??=[];d.meetingDate??=addDays(d.snapshot.asOf,7);d.preparedBy??=typeof recActor==='function'?recActor().name:'Workspace operator';d.coverageAcknowledged??=false;return d;}
 function brPackDecisionRows(p){const rows=p.decisions||[];return rows.length?table(['Decision / request','Type','Accountable owner','Target date','Source'],rows.map(d=>({cells:[`<strong>${e(d.title)}</strong><small>${e(d.rationale)}</small>`,e(d.kind),e(d.owner),brDate(d.due),e(d.sourceId||'Management item')]}))):`<div class="pad br-muted">No explicit decisions were entered by the report author. The exception agenda below remains a set of management questions.</div>`;}
 function brFrozenBody(p){const x=p.snapshot,sections=p.sections||[],has=s=>sections.includes(s),parts=[];
  parts.push(brContext(x,true));

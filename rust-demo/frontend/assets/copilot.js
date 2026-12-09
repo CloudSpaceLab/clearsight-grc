@@ -63,7 +63,7 @@ function copilotContext() {
     const items=workItems().filter(x=>x.status==='Open'),ref={type:'view',id:'work',label:'Scoped work queue',route:'work',detail:ctx.scopeLabel};ctx.kind='work';ctx.title='Work and approvals';ctx.input={items:items.map(x=>({id:x.id,title:x.title,kind:x.kind,due:x.due,owner:x.owner,route:x.route}))};cpSourceAdd(ctx,ref);
     ctx.facts.push(cpItem(`${items.length} open items; ${items.filter(uxIsReviewItem).length} are reviews or decisions.`,[ref]));
     items.filter(x=>x.due&&x.due<S.asOf).forEach(x=>{const source={type:'work',id:x.id,label:x.title,route:x.route||'work',detail:'Due '+date(x.due)};cpSourceAdd(ctx,source);ctx.gaps.push(cpItem(`${x.title} is overdue. Owner: ${x.owner||'Unassigned'}.`,[source],'warning'));});
-    ctx.excluded.push('Demo identities are not authenticated. Work remains in the source workflow; Copilot cannot complete a review.');
+    ctx.excluded.push('Selecting a workspace identity does not change account permissions. Work remains in the source workflow; Copilot cannot complete a review.');
   }else if(type==='report'&&record){
     const snap=record.snapshot;ctx.kind='report';ctx.title=record.name;ctx.scopeLabel=snap.scope.label+' · published snapshot';ctx.input={reportId:record.id,snapshot:snap,sections:record.sections,commentary:record.commentary};
     const ref=cpRef('report',record,'Published source snapshot');cpSourceAdd(ctx,ref);

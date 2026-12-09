@@ -21,11 +21,11 @@ ROUTES.update({'work-item':'work-item','role-change-review':'role-change-review'
 
 HEAD = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark"><meta name="description" content="ClearSight V2.15 connected interactive prototype. Synthetic records and local-only workflows.">
+<meta name="color-scheme" content="light dark"><meta name="description" content="ClearSight governance, risk and compliance workspace.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23246ff5'/%3E%3Cpath d='M22 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-<title>ClearSight V2.15 — Interactive Demo</title>'''
+<title>ClearSight</title>'''
 BODY = '''<div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite"></div><dialog id="dialog"></dialog>
-<noscript><h1>ClearSight V2 interactive demo</h1><p>Enable JavaScript to use this local-only prototype. All records are synthetic.</p></noscript>'''
+<noscript><h1>ClearSight</h1><p>Enable JavaScript to open the workspace.</p></noscript>'''
 
 def html(route: str, inline: bool=False) -> str:
     css_names=['styles','forms','experience','journeys','insights','documents','usability','copilot','branch-kri','governance','inbox','board-reports','loss-register','workflow-completion','flow-polish','loss-reporting','assessment-tracking','vendor-onboarding','documents-unified','assessment-reporting','interaction-core','assurance-interactions','governance-interactions','operations-interactions','privacy-interactions','role-experience','scoped-analytics','document-management','external-assessments','premium-foundation','premium-workspaces','premium-forms','premium-reporting','premium-programs','premium-risk','premium-privacy','premium-utilities']
@@ -43,4 +43,4 @@ if __name__ == '__main__':
         (ROOT/(file+'.html')).write_text(html(route), encoding='utf-8')
     (ROOT/'clearsight-v2-demo.html').write_text(html('my-workspace', True), encoding='utf-8')
     (ROOT/'docs/route-manifest.json').write_text(json.dumps(ROUTES, indent=2))
-    print(f'Built {len(ROUTES)} module entry points and one standalone connected demo.')
+    print(f'Built {len(ROUTES)} module entry points and one standalone workspace.')
