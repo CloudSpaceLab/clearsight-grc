@@ -10,6 +10,7 @@ let S=(()=>{try{const raw=localStorage.getItem(KEY)||localStorage.getItem('clear
 const R=CS_SEED.requirements,Q=CS_SEED.questions,FW=CS_SEED.frameworks;
 // Keep existing built-in workspace records readable without changing stored values.
 const legacyWorkspaceLabels=new Map([
+  ['Demo assessment author','Assessment author'],
   ['Demo operator','Workspace operator'],
   ['Internal review · demo identity','Internal review · selected identity'],
   ['Typed internal acknowledgement · demo identity','Typed internal acknowledgement · selected identity'],
