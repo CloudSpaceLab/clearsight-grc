@@ -15,6 +15,7 @@ concurrency:
 jobs:
   deploy:
     if: >-
+      vars.CLEARSIGHT_LEGACY_GO_AUTODEPLOY == 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'

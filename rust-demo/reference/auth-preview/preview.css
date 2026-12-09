@@ -1,0 +1,113 @@
+html {
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.preview-chrome {
+  min-height: var(--ix-nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cs-space-3);
+  padding: var(--cs-space-3) clamp(16px, 3vw, 32px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.preview-chrome .brand {
+  padding: 0;
+}
+
+.preview-chrome .brand > div:last-child {
+  display: block;
+}
+
+.preview-shell {
+  width: min(100% - 2 * var(--cs-space-4), 440px);
+  margin-inline: auto;
+  padding-block: clamp(24px, 7vh, 96px) var(--cs-space-8);
+}
+
+.preview-caption {
+  margin: 0 0 var(--cs-space-3);
+  color: var(--muted);
+}
+
+.account-panel {
+  padding: clamp(var(--cs-space-4), 5vw, var(--cs-space-8));
+}
+
+.account-panel h1 {
+  margin: 0;
+}
+
+.account-panel h1 + p {
+  margin: var(--cs-space-2) 0 0;
+  color: var(--muted);
+}
+
+.account-panel form {
+  display: grid;
+  gap: var(--cs-space-4);
+  margin-top: var(--cs-space-6);
+}
+
+.account-field {
+  display: grid;
+  gap: var(--cs-space-2);
+  min-width: 0;
+}
+
+.account-field input {
+  width: 100%;
+}
+
+.account-link,
+.preview-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.account-link {
+  justify-self: center;
+  text-align: center;
+}
+
+.account-panel .notice,
+.status-action {
+  margin-top: var(--cs-space-6);
+}
+
+.account-panel .notice[role="alert"] {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.preview-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--cs-space-4);
+  margin-top: var(--cs-space-4);
+  font-size: 12px;
+}
+
+.preview-nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .preview-chrome {
+    min-height: 64px;
+  }
+
+  .preview-chrome .brand small {
+    display: none;
+  }
+}

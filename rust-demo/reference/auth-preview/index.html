@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'; base-uri 'none'">
+  <title>ClearSight account screen preview</title>
+  <link rel="stylesheet" href="../../frontend/assets/styles.css">
+  <link rel="stylesheet" href="../../frontend/assets/premium-foundation.css">
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <header class="preview-chrome">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+      <div><strong>ClearSight</strong><small>GOVERNANCE · RISK · COMPLIANCE</small></div>
+    </div>
+    <button class="btn" id="theme-toggle" type="button" aria-pressed="false">Dark theme</button>
+  </header>
+
+  <main class="preview-shell">
+    <p class="preview-caption small">Design preview. Use example data only.</p>
+    <section class="panel account-panel" data-view="login" aria-labelledby="login-title">
+      <h1 id="login-title" tabindex="-1">Sign in</h1>
+      <p>Sign in to your ClearSight workspace.</p>
+      <form data-result="login-error" autocomplete="off">
+        <div class="account-field">
+          <label for="login-email">Work email</label>
+          <input id="login-email" type="email" autocomplete="off" required>
+        </div>
+        <div class="account-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="off" required>
+        </div>
+        <button class="btn primary" type="submit">Sign in</button>
+        <a class="account-link" href="#forgot">Forgot password?</a>
+      </form>
+      <p class="notice" data-feedback="login-error" role="alert" hidden>Check your email and password, then try again.</p>
+    </section>
+
+    <section class="panel account-panel" data-view="forgot" aria-labelledby="forgot-title" hidden>
+      <h1 id="forgot-title" tabindex="-1">Forgot password</h1>
+      <p>Enter your work email to request a password reset link.</p>
+      <form data-result="reset-requested" autocomplete="off">
+        <div class="account-field">
+          <label for="forgot-email">Work email</label>
+          <input id="forgot-email" type="email" autocomplete="off" required>
+        </div>
+        <button class="btn primary" type="submit">Request reset link</button>
+        <a class="account-link" href="#login">Back to sign in</a>
+      </form>
+      <p class="notice" data-feedback="reset-requested" role="status" hidden>If an eligible account matches, you’ll receive an email with instructions.</p>
+    </section>
+
+    <section class="panel account-panel" data-view="reset" aria-labelledby="reset-title" hidden>
+      <h1 id="reset-title" tabindex="-1">Reset password</h1>
+      <p>Choose a new password for your account.</p>
+      <form data-result="reset-complete" autocomplete="off">
+        <div class="account-field">
+          <label for="reset-password">New password</label>
+          <input id="reset-password" type="password" autocomplete="new-password" required>
+        </div>
+        <button class="btn primary" type="submit">Reset password</button>
+        <a class="account-link" href="#login">Back to sign in</a>
+      </form>
+      <p class="notice" data-feedback="reset-complete" role="status" hidden>Your password has been reset. You can sign in with your new password.</p>
+    </section>
+
+    <section class="panel account-panel" data-view="change" aria-labelledby="change-title" hidden>
+      <h1 id="change-title" tabindex="-1">Change password</h1>
+      <form data-result="change-complete" autocomplete="off">
+        <div class="account-field">
+          <label for="current-password">Current password</label>
+          <input id="current-password" type="password" autocomplete="off" required>
+        </div>
+        <div class="account-field">
+          <label for="change-password">New password</label>
+          <input id="change-password" type="password" autocomplete="new-password" required>
+        </div>
+        <button class="btn primary" type="submit">Change password</button>
+      </form>
+      <p class="notice" data-feedback="change-complete" role="status" hidden>Your password has been changed.</p>
+    </section>
+
+    <section class="panel account-panel" data-view="expired" aria-labelledby="expired-title" hidden>
+      <h1 id="expired-title" tabindex="-1">Session expired</h1>
+      <p>Sign in again to continue using ClearSight.</p>
+      <a class="btn primary status-action" href="#login">Sign in</a>
+    </section>
+
+    <section class="panel account-panel" data-view="denied" aria-labelledby="denied-title" hidden>
+      <h1 id="denied-title" tabindex="-1">Access denied</h1>
+      <p>Your current account doesn’t have access to this page.</p>
+      <a class="btn status-action" href="#login">Back to sign in</a>
+    </section>
+
+    <nav class="preview-nav" aria-label="Preview states">
+      <a href="#login">Sign in</a>
+      <a href="#forgot">Forgot password</a>
+      <a href="#reset">Reset password</a>
+      <a href="#change">Change password</a>
+      <a href="#expired">Session expired</a>
+      <a href="#denied">Access denied</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClearSight · My workspace</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/premium-foundation.css">
+  <link rel="stylesheet" href="/assets/workspace-live.css">
+  <script type="module" src="/assets/workspace-live.mjs"></script>
+</head>
+<body>
+  <header class="preview-chrome">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+      <div><strong>ClearSight</strong><small>GOVERNANCE · RISK · COMPLIANCE</small></div>
+    </div>
+    <button id="logout" class="btn" type="button" hidden>Sign out</button>
+  </header>
+  <main class="preview-shell workspace-live">
+    <section class="panel account-panel" aria-labelledby="heading">
+      <h1 id="heading">My workspace</h1>
+      <p id="loading" role="status">Loading your workspace…</p>
+      <div id="workspace-data" hidden>
+        <dl class="workspace-details">
+          <dt>Signed in as</dt><dd id="actor"></dd>
+          <dt>Organization</dt><dd id="organization"></dd>
+        </dl>
+        <h2>Locations</h2>
+        <p id="empty-locations" hidden>No active locations.</p>
+        <ul id="locations"></ul>
+      </div>
+      <p id="status" role="alert" class="notice" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

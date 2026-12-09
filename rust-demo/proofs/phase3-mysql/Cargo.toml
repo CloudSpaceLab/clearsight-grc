@@ -1,0 +1,23 @@
+[package]
+name = "clearsight-mysql-proof"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+[features]
+loco-probe = ["dep:loco-rs"]
+
+[dependencies]
+anyhow = "=1.0.100"
+async-trait = "=0.1.89"
+argon2 = { version = "=0.5.3", features = ["std"] }
+axum = { version = "=0.8.9", default-features = false, features = ["tokio", "http1"] }
+loco-rs = { version = "=1.4.0", optional = true, default-features = false, features = ["with-db", "auth_session"] }
+rand_core = { version = "=0.6.4", features = ["getrandom"] }
+sea-orm = { version = "=2.0.4", default-features = false, features = ["sqlx-mysql", "runtime-tokio-rustls", "macros"] }
+sea-orm-migration = { version = "=2.0.4", default-features = false, features = ["sqlx-mysql", "runtime-tokio-rustls"] }
+sha2 = "=0.10.9"
+sqlx = { version = "=0.9.1", default-features = false, features = ["mysql"] }
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "sync"] }
+tower = { version = "=0.5.3", features = ["util"] }

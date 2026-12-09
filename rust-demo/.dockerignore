@@ -1,0 +1,16 @@
+*
+!backend/
+!backend/Cargo.toml
+!backend/Cargo.lock
+!backend/rust-toolchain.toml
+!backend/build.rs
+!backend/public-demo-files.txt
+!backend/openapi.foundation.yaml
+!backend/src/
+!backend/src/**
+!backend/tests/
+!backend/tests/**
+!frontend/
+!frontend/*.html
+!frontend/assets/
+!frontend/assets/**

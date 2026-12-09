@@ -1,0 +1,116 @@
+[
+  {
+    "id": "B-HO",
+    "kind": "branch",
+    "name": "Head Office",
+    "parent": null
+  },
+  {
+    "id": "D-HO-TECH",
+    "kind": "department",
+    "name": "Technology",
+    "parent": "B-HO"
+  },
+  {
+    "id": "U-HO-INFRA",
+    "kind": "unit",
+    "name": "Infrastructure",
+    "parent": "D-HO-TECH"
+  },
+  {
+    "id": "U-HO-SEC",
+    "kind": "unit",
+    "name": "Information Security",
+    "parent": "D-HO-TECH"
+  },
+  {
+    "id": "D-HO-OPS",
+    "kind": "department",
+    "name": "Operations",
+    "parent": "B-HO"
+  },
+  {
+    "id": "U-HO-PAY",
+    "kind": "unit",
+    "name": "Payments",
+    "parent": "D-HO-OPS"
+  },
+  {
+    "id": "U-HO-VENDOR",
+    "kind": "unit",
+    "name": "Vendor Management",
+    "parent": "D-HO-OPS"
+  },
+  {
+    "id": "D-HO-RISK",
+    "kind": "department",
+    "name": "Risk & Compliance",
+    "parent": "B-HO"
+  },
+  {
+    "id": "U-HO-COMP",
+    "kind": "unit",
+    "name": "Compliance",
+    "parent": "D-HO-RISK"
+  },
+  {
+    "id": "B-IK",
+    "kind": "branch",
+    "name": "Ikeja",
+    "parent": null
+  },
+  {
+    "id": "D-IK-OPS",
+    "kind": "department",
+    "name": "Operations",
+    "parent": "B-IK"
+  },
+  {
+    "id": "U-IK-PAY",
+    "kind": "unit",
+    "name": "Payments",
+    "parent": "D-IK-OPS"
+  },
+  {
+    "id": "D-IK-RETAIL",
+    "kind": "department",
+    "name": "Retail Banking",
+    "parent": "B-IK"
+  },
+  {
+    "id": "U-IK-CUSTOMER",
+    "kind": "unit",
+    "name": "Customer Services",
+    "parent": "D-IK-RETAIL"
+  },
+  {
+    "id": "B-EN",
+    "kind": "branch",
+    "name": "Enugu",
+    "parent": null
+  },
+  {
+    "id": "D-EN-OPS",
+    "kind": "department",
+    "name": "Operations",
+    "parent": "B-EN"
+  },
+  {
+    "id": "U-EN-REC",
+    "kind": "unit",
+    "name": "Reconciliation",
+    "parent": "D-EN-OPS"
+  },
+  {
+    "id": "D-EN-RETAIL",
+    "kind": "department",
+    "name": "Retail Banking",
+    "parent": "B-EN"
+  },
+  {
+    "id": "U-EN-CUSTOMER",
+    "kind": "unit",
+    "name": "Customer Services",
+    "parent": "D-EN-RETAIL"
+  }
+]

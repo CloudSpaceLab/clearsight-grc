@@ -1,0 +1,25 @@
+# Outstanding business and security approvals
+
+These decisions retain the Phase 1 question IDs. The contract describes the existing interaction and a supported design boundary. Activate a conditional path only after the accountable stakeholder approves its policy and tests. Owner names below are responsibility groups for review, subject to assignment.
+
+| ID | Approval required | Proposed approval owner | Effect until closed |
+| --- | --- | --- | --- |
+| O01 | Internal provisioning, invitation vs registration, identity provider, email verification/activation, MFA, session TTL, reset lifetime and rate limits | Security and identity owner | No public self-registration or MFA assumed. Provisioning, recovery delivery and conditional entry modes need approval. |
+| O02 | Organization topology, multi-organization identity, hierarchy changes, reporting and cross-location duties | Architecture and bank operations | One organization context per session and scope-first defaults. No cross-boundary entitlement. |
+| O03 | Production roles, direct deny, shared document audience, independent approval and role bootstrap | Access governance and security | Demo role matrix is evidence. Production grants and elevation rules need named approval. |
+| O04 | Licensed baselines, editions, applicability, tailoring, cadence and fixture/real data | Compliance content owner | Synthetic fixtures stay in development. Production publishing policy remains gated. |
+| O05 | Named respondents/reviewers, coordinator duties, reassignment, correction, required evidence and cadence | Assurance and compliance | Exact source and independent separation are design invariants. Eligibility, due rules and transitions need resolution. |
+| O06 | Offline workflow, hosted recipient proof, package signing, custody, expiry/replay, scopes, invites and delivery | Security, supplier assurance and privacy | Offline/package contract draft only. Hosted endpoints and recipient login are deferred. Require an approved coordinator verification process before accepting receipts. |
+| O07 | Vendor activation and periodic reviews, assurance waivers, reviewer roles and reuse of approval receipts | Third-party risk and procurement | Keep activation gated by current observed prerequisite types. Approval is needed for exceptions and production policy. |
+| O08 | Risk scales/taxonomy, KRI threshold/version mapping, eligible currencies, loss materiality, duplicate and ledger review rules | Operational risk and finance | Preserve source states and precision. Tenant-specific thresholds and financial eligibility need approval. |
+| O09 | File provider and key custody, audience, limits, scanner, quarantine, preview behavior, legal hold and exact-version export | Security, privacy and records management | Private quarantine and pinned versions are design defaults. No approved production storage or upload policy yet. |
+| O10 | Report definitions and populations, FX if any, visibility/export and frozen pack publication/retention | Risk reporting and board governance | Existing scoped measures and independent clocks preserved. Official measures and publication authority gated. |
+| O11 | Connector inventory, contracts/secrets, schedules, data freshness and unknown behavior | Data platform and source owners | Fixture paths remain demo-only. No outbound connector powers compliance until approved. |
+| O12 | Privacy jurisdiction, case clocks/deadlines, sensitivity and processing basis/retention | Privacy and legal | Case capture and states are specified structurally. No statutory clock or legal basis assumed. |
+| O13 | Mandatory notification classes, mail channels, routing, timing/holidays, retry and retention | Operations, compliance and messaging | Recipient-scoped in-app data designed. Launch of real mail/dispatch awaits configuration and approval. |
+| O14 | Source onboarding and migration, demo fixtures, reset/state export, actor preview and preference persistence | Product and data governance | Demo-only actions have no production route. Legacy key mapping is enabled for approved imports only. |
+| O15 | Deterministic assistance vs live model, approved sources/provider, retention, purpose and allowed tools | Product, security and data governance | No live model or autonomous command path in the current contract. Deterministic context is approval-gated. |
+| O16 | MySQL proof, topology, keys, backups, RTO/RPO and isolation | Platform and architecture | No schema application or business implementation before the technical gate. |
+| O17 | Browser support, accessibility and baseline capture with approved fixture actors | Frontend and accessibility owners | Playwright baseline remains incomplete. Use only approved native evidence to mark acceptance. |
+
+Security review also needs explicit sign-off on header policy, CSRF origin trust, password hash calibration, login/reset throttling, scope concealment, audit minimization, retention and export channels. Track each decision with owner, approved rule, evidence, effective scope and links to updated contracts. [Original discovery decisions](../discovery/OPEN_QUESTIONS.md)

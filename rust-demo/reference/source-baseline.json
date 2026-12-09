@@ -1,0 +1,26 @@
+{
+  "runtime": "v25.4.0",
+  "passedModelWorkflow": 470,
+  "failedModelWorkflow": 0,
+  "routeActions": {
+    "passed": 126,
+    "failed": 0,
+    "entryRoutes": 79,
+    "reportPerspectives": 10,
+    "additionalInteractionViews": 25,
+    "roleEntryViews": 10,
+    "blockedRoleBoundaries": 2
+  },
+  "build": {
+    "entryPoints": 80,
+    "linkedAssetReferences": 6400,
+    "standaloneBytes": 2214700,
+    "externalStandaloneJsCss": false,
+    "defaultRoute": "my-workspace"
+  },
+  "compilation": {
+    "javascriptModules": 44,
+    "standaloneScriptBlocks": 2,
+    "status": "PASS"
+  }
+}
